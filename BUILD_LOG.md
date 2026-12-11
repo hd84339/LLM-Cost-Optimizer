@@ -27,3 +27,20 @@ Chronological record of engineering work, architectural decisions, and verificat
 - `npm run build` (`next build`): Passed (exit code 0, Turbopack).
 - Production server startup (`next start -p 3100 -H 127.0.0.1`): `GET /api/health` returned `200` (`{"status":"ok","service":"tokenwise",...}`); `GET /` returned `200` with expected `TokenWise` markup.
 - Git check: `git status --short` verified `.gitignore` excludes `node_modules/`, `.next/`, `next-env.d.ts`, `tsconfig.tsbuildinfo`, and no real `.env` secrets exist.
+
+## 2026-12-11 — Phase 1: TokenWise Product Design and Application Shell
+
+### Summary of Work
+- Reconciled `ARCHITECTURE.md` requirements checklist and directory tree against the Project Master Instructions and Phase 1 specification.
+- Defined design system tokens in `src/app/globals.css` (deep navy canvas `#060b18`, elevated surfaces `#0b1224` / `#101a33`, restrained electric-blue accents, reduced-motion smooth scroll support) and added `src/lib/utils.ts` (`cn`).
+- Built reusable shared shell primitives under `src/components/shared/`: `AppShell`, `Navbar` (with accessible mobile drawer & Escape handling), `Footer`, `Button` / `LinkButton`, `Card`, `SectionContainer`, `Badge`, `FormControls`, and `LoadingState`.
+- Built modular landing page sections under `src/components/features/landing/`: `HeroSection`, `ProblemSection`, `HowItWorksSection`, `CapabilitiesSection`, `SampleReportPreview` (explicitly labeled as illustrative sample data), `ProvidersSection`, `SecuritySection`, and `FaqSection` (accessible accordion).
+- Implemented `/analyze` (`src/app/analyze/page.tsx`) as an honest Phase 1 placeholder shell outlining planned Phase 2 manual intake and Phase 3 AI intake without fake calculations.
+- Updated `LANDING_COPY.md`, `TESTS.md`, and `tests/unit/landing.test.tsx` + `tests/e2e/landing.spec.ts` + `tests/e2e/health.spec.ts`.
+
+### Verification
+- `npm run typecheck`: Passed (exit code 0).
+- `npm run lint`: Passed (exit code 0).
+- `npm run build`: Passed (exit code 0; routes `/`, `/_not-found`, `/analyze`, `/api/health`).
+- `npm run test`: Passed — 2 test files, 10/10 unit tests passed (`tests/unit/env.test.ts`, `tests/unit/landing.test.tsx`).
+- `npm run test:e2e`: Passed — 2 test files, 4/4 Playwright Chromium tests passed (`tests/e2e/health.spec.ts`, `tests/e2e/landing.spec.ts`) covering desktop (`1440x900`) and mobile (`375x812`) layouts, zero horizontal overflow, navigation/CTA routing, FAQ disclosure, and screenshot inspection.

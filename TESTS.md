@@ -18,14 +18,20 @@ This document tracks actual test suites, coverage scope, and observed verificati
    - Smoke test verifying `/` renders the `TokenWise` Phase 0 heading.
    - Smoke test verifying `GET /api/health` returns HTTP `200` with `{ status: "ok", service: "tokenwise" }`.
 
+### Phase 1
+1. `tests/unit/landing.test.tsx`
+   - Verifies landing page headline, primary CTA (`/analyze`), secondary CTA (`#how-it-works`), explicit illustrative sample data disclosures, all 5 optimization capabilities, accessible FAQ `aria-expanded` toggle, mobile navigation toggle, and `/analyze` placeholder shell.
+2. `tests/e2e/health.spec.ts` (updated) & `tests/e2e/landing.spec.ts`
+   - Verifies desktop (`1440x900`) and mobile (`375x812`) rendering with single `<h1>` and zero horizontal overflow.
+   - Verifies FAQ interaction, mobile drawer open/navigation, CTA navigation to `/analyze`, and `/api/health` `200 OK`.
+
 ## Latest Observed Run Results
-- **2026-12-11 (Phase 0):**
+- **2026-12-11 (Phase 1):**
   - `npm run typecheck`: Passed (0 errors).
   - `npm run lint`: Passed (0 errors/warnings).
-  - `npm run test`: Passed — `tests/unit/env.test.ts` (5/5 tests passed in 1.56s; run with `BypassSandbox: true` because Vitest's module resolver probed parent `C:\Users\hd843\package.json` outside the workspace sandbox).
-  - `npm run build`: Passed (Turbopack production build succeeded; routes `/`, `/_not-found`, `/api/health`).
-  - Server startup check (`next start` on `127.0.0.1:3100`): `GET /api/health` returned `200`, `GET /` returned `200`.
-  - `npm run test:e2e`: Not executed yet in Phase 0 (Chromium browser installation / live E2E run scheduled with Phase 1 UI verification).
+  - `npm run build`: Passed (Turbopack production build succeeded; routes `/`, `/_not-found`, `/analyze`, `/api/health`).
+  - `npm run test`: Passed — `tests/unit/env.test.ts` (5/5) + `tests/unit/landing.test.tsx` (5/5) = **10/10 tests passed** in 2.96s (run with `BypassSandbox: true` due to parent `C:\Users\hd843\package.json` sandbox read restriction).
+  - `npm run test:e2e`: Passed — `tests/e2e/health.spec.ts` (2/2) + `tests/e2e/landing.spec.ts` (2/2) = **4/4 Playwright Chromium tests passed** in 11.0s (run with `BypassSandbox: true` for Playwright Chromium launch and local server binding).
 
 ## Planned Test Suites (Phases 1–9)
 - **Phase 1:** Landing layout, navigation, CTA routing, accessibility basics, responsive E2E checks.

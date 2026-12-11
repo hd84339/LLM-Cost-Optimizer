@@ -2,12 +2,41 @@
 
 :root {
   color-scheme: dark;
+  --tw-bg-canvas: #060b18;
+  --tw-bg-surface: #0b1224;
+  --tw-bg-elevated: #101a33;
+  --tw-border-subtle: #1e293b;
+  --tw-border-strong: #2c3e5d;
+  --tw-text-primary: #f8fafc;
+  --tw-text-secondary: #cbd5e1;
+  --tw-text-muted: #94a3b8;
+  --tw-accent-primary: #2563eb;
+  --tw-accent-hover: #3b82f6;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: #060b18;
-  color: #f8fafc;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--tw-bg-canvas);
+  color: var(--tw-text-primary);
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Phase 0 foundation smoke checks", () => {
-  test("root page renders TokenWise foundation shell", async ({ page }) => {
+test.describe("Application health & shell smoke checks", () => {
+  test("root page renders TokenWise application shell", async ({ page }) => {
     await page.goto("/");
+    await expect(page).toHaveTitle(/TokenWise/);
     await expect(
-      page.getByRole("heading", { name: "TokenWise" }),
+      page.getByRole("link", { name: /TokenWise/i }).first(),
     ).toBeVisible();
   });
 
