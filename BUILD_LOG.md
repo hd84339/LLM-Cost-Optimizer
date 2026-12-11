@@ -44,3 +44,20 @@ Chronological record of engineering work, architectural decisions, and verificat
 - `npm run build`: Passed (exit code 0; routes `/`, `/_not-found`, `/analyze`, `/api/health`).
 - `npm run test`: Passed — 2 test files, 10/10 unit tests passed (`tests/unit/env.test.ts`, `tests/unit/landing.test.tsx`).
 - `npm run test:e2e`: Passed — 2 test files, 4/4 Playwright Chromium tests passed (`tests/e2e/health.spec.ts`, `tests/e2e/landing.spec.ts`) covering desktop (`1440x900`) and mobile (`375x812`) layouts, zero horizontal overflow, navigation/CTA routing, FAQ disclosure, and screenshot inspection.
+
+## 2026-12-11 — Phase 2: Workload Input and Persistence
+
+### Summary of Work
+- Verified official model catalogs via web documentation across all 6 required provider categories (OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Groq) and recorded verified model IDs, source URLs, and checked date (`2026-12-11`) in `MODEL_TIERS.md`.
+- Implemented centralized provider/model registry (`src/lib/models/registry.ts`) and expanded shared domain types (`src/types/index.ts`) with zero pricing or recommendation logic.
+- Implemented strict Zod validation (`src/lib/validation/workload.ts`) enforcing non-negative volumes, `0–100` percentage bounds, supported task types/quality tiers, stable unique workload IDs, and provider/model cross-field validation.
+- Built decoupled localStorage persistence (`src/lib/persistence/workload-storage.ts`) with versioned envelopes and safe recovery from malformed/outdated JSON, paired with hydration-safe state management (`src/hooks/useWorkloadStore.ts` using `useSyncExternalStore` + per-workload draft preservation).
+- Built multi-workload UI (`src/components/features/workload/WorkloadWorkspace.tsx`, `WorkloadSummaryList.tsx`, `WorkloadEditorForm.tsx`) wired into `/analyze` (`src/app/analyze/page.tsx`) using React Hook Form + `zodResolver` and plain-English helper copy.
+- Updated `ARCHITECTURE.md`, `MODEL_TIERS.md`, `TESTS.md`, and added unit + E2E tests covering all 8 required Phase 2 validation, management, persistence, and corruption recovery scenarios.
+
+### Verification
+- `npm run typecheck`: Passed (exit code 0).
+- `npm run lint`: Passed (exit code 0).
+- `npm run build`: Passed (exit code 0).
+- `npm run test`: Passed — 3 test files, 18/18 unit/component tests passed (`env.test.ts`, `landing.test.tsx`, `workload.test.tsx`).
+- `npm run test:e2e`: Passed — 3 test files, 6/6 Playwright Chromium tests passed (`health.spec.ts`, `landing.spec.ts`, `workload.spec.ts`) including reload persistence, malformed JSON recovery, and desktop/mobile layout screenshots.

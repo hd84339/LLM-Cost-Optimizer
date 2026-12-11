@@ -1,10 +1,4 @@
-import type {
-  InputHTMLAttributes,
-  LabelHTMLAttributes,
-  ReactNode,
-  SelectHTMLAttributes,
-  TextareaHTMLAttributes,
-} from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const FIELD_BASE_CLASSES =
@@ -14,7 +8,7 @@ export function Label({
   children,
   className,
   ...props
-}: LabelHTMLAttributes<HTMLLabelElement> & { readonly children: ReactNode }) {
+}: ComponentPropsWithRef<"label"> & { readonly children: ReactNode }) {
   return (
     <label
       className={cn("block text-sm font-medium text-slate-200", className)}
@@ -28,14 +22,14 @@ export function Label({
 export function Input({
   className,
   ...props
-}: InputHTMLAttributes<HTMLInputElement>) {
+}: ComponentPropsWithRef<"input">) {
   return <input className={cn(FIELD_BASE_CLASSES, className)} {...props} />;
 }
 
 export function Textarea({
   className,
   ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: ComponentPropsWithRef<"textarea">) {
   return (
     <textarea
       className={cn(FIELD_BASE_CLASSES, "min-h-28 resize-y", className)}
@@ -48,7 +42,7 @@ export function Select({
   className,
   children,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { readonly children: ReactNode }) {
+}: ComponentPropsWithRef<"select"> & { readonly children: ReactNode }) {
   return (
     <select className={cn(FIELD_BASE_CLASSES, className)} {...props}>
       {children}
@@ -73,4 +67,3 @@ export function FieldError({
     </p>
   );
 }
-

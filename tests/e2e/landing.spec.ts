@@ -52,7 +52,7 @@ test.describe("Phase 1 landing page & responsive shell", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: /Workload intake is scheduled for Phases 2–5/i,
+        name: /Configure your LLM workloads/i,
       }),
     ).toBeVisible();
   });

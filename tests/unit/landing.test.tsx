@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import HomePage from "@/app/page";
-import AnalyzePlaceholderPage from "@/app/analyze/page";
+import AnalyzePage from "@/app/analyze/page";
 
 describe("Phase 1 landing page and shell", () => {
   it("renders the TokenWise value proposition and primary CTA to /analyze", () => {
@@ -78,16 +78,15 @@ describe("Phase 1 landing page and shell", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the /analyze Phase 1 shell without fake live calculations", () => {
-    render(<AnalyzePlaceholderPage />);
+  it("renders the /analyze workload workspace shell cleanly", () => {
+    render(<AnalyzePage />);
 
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /Workload intake is scheduled for Phases 2–5/i,
+        name: /Configure your LLM workloads/i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Phase 1 Shell Route/i)).toBeInTheDocument();
   });
 });
 

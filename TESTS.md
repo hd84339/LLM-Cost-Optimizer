@@ -25,13 +25,23 @@ This document tracks actual test suites, coverage scope, and observed verificati
    - Verifies desktop (`1440x900`) and mobile (`375x812`) rendering with single `<h1>` and zero horizontal overflow.
    - Verifies FAQ interaction, mobile drawer open/navigation, CTA navigation to `/analyze`, and `/api/health` `200 OK`.
 
+### Phase 2
+1. `tests/unit/workload.test.tsx` (8 tests)
+   - Verifies all 6 required providers include flagship, mid-tier, and smallest models.
+   - Verifies valid workload acceptance, negative/invalid value rejection, out-of-range percentage (`<0` or `>100`) rejection, and provider/model mismatch rejection.
+   - Verifies `saveWorkloadsState` / `loadWorkloadsState` round-trip and crash-safe recovery from malformed JSON and outdated schema versions.
+   - Verifies `WorkloadWorkspace` adds separate workloads, removes only the selected record, and restores saved workloads on remount.
+2. `tests/e2e/workload.spec.ts` (2 tests)
+   - Verifies creating, editing, provider-model filtering, switching without data loss, persistence across `page.reload()`, mobile (`375x812`) zero horizontal overflow, and selective deletion.
+   - Verifies graceful recovery banner when `localStorage` contains malformed JSON.
+
 ## Latest Observed Run Results
-- **2026-12-11 (Phase 1):**
+- **2026-12-11 (Phase 2):**
   - `npm run typecheck`: Passed (0 errors).
   - `npm run lint`: Passed (0 errors/warnings).
   - `npm run build`: Passed (Turbopack production build succeeded; routes `/`, `/_not-found`, `/analyze`, `/api/health`).
-  - `npm run test`: Passed — `tests/unit/env.test.ts` (5/5) + `tests/unit/landing.test.tsx` (5/5) = **10/10 tests passed** in 2.96s (run with `BypassSandbox: true` due to parent `C:\Users\hd843\package.json` sandbox read restriction).
-  - `npm run test:e2e`: Passed — `tests/e2e/health.spec.ts` (2/2) + `tests/e2e/landing.spec.ts` (2/2) = **4/4 Playwright Chromium tests passed** in 11.0s (run with `BypassSandbox: true` for Playwright Chromium launch and local server binding).
+  - `npm run test`: Passed — `env.test.ts` (5/5) + `landing.test.tsx` (5/5) + `workload.test.tsx` (8/8) = **18/18 tests passed** in 3.78s (run with `BypassSandbox: true`).
+  - `npm run test:e2e`: Passed — `health.spec.ts` (2/2) + `landing.spec.ts` (2/2) + `workload.spec.ts` (2/2) = **6/6 Playwright Chromium tests passed** in 18.1s (run with `BypassSandbox: true`).
 
 ## Planned Test Suites (Phases 1–9)
 - **Phase 1:** Landing layout, navigation, CTA routing, accessibility basics, responsive E2E checks.

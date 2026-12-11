@@ -5,7 +5,7 @@
 > **Source Basis:** Compiled from the TokenWise Project Master Instructions and Phase 0–1 specifications for **Meterline**. No separate external brief file was present in the repository; all requirements explicitly stated in the project specification are tracked below, and only external portal/rubric weights not provided in context remain marked for confirmation.
 
 ### Mandatory Product Features
-- [ ] Multi-provider LLM workload configuration *(Phase 2)*
+- [x] Multi-provider LLM workload configuration *(Phase 2 — 6 verified providers, React Hook Form + Zod + localStorage persistence)*
 - [ ] Plain-English workload extraction using a server-side LLM with manual fallback *(Phase 3)*
 - [ ] Provider pricing registry and documented quality tiers (`PRICING_SOURCES.md`, `MODEL_TIERS.md`) *(Phase 4)*
 - [ ] Deterministic cost calculation engine *(Phase 5)*
@@ -51,28 +51,24 @@ TokenWise follows a strict layered architecture inside `src/` so deterministic f
 src/
 ├── app/                          # Next.js App Router pages & server API route handlers
 │   ├── api/health/route.ts       # Phase 0 health probe
-│   ├── analyze/page.tsx          # Phase 1 analysis entry shell (Phases 2–5 intake)
+│   ├── analyze/page.tsx          # Phase 2 multi-workload configuration workspace
 │   ├── layout.tsx                # Root App Router layout & metadata
 │   ├── page.tsx                  # TokenWise landing page (Phase 1)
 │   └── globals.css               # Design system tokens & Tailwind CSS entry
 ├── components/                   # Pure UI & feature presentation components
 │   ├── shared/                   # Reusable design system & shell primitives
-│   │   ├── Badge.tsx
-│   │   ├── Button.tsx
-│   │   ├── Card.tsx
-│   │   ├── Footer.tsx
-│   │   ├── FormControls.tsx
-│   │   ├── LoadingState.tsx
-│   │   ├── Navbar.tsx
-│   │   └── SectionContainer.tsx
 │   └── features/
-│       └── landing/              # Landing page sections (Hero, Problem, Process, etc.)
+│       ├── landing/              # Landing page sections (Phase 1)
+│       └── workload/             # Workload workspace, summary list, and editor form (Phase 2)
+├── hooks/                        # Client state hooks (useWorkloadStore, useIsHydrated)
 ├── lib/                          # Framework-agnostic business logic & utilities
 │   ├── utils.ts                  # Shared class-name helper (`cn`)
+│   ├── models/registry.ts        # Verified 6-provider model catalog (Phase 2; zero prices)
+│   ├── persistence/              # Versioned localStorage persistence & safe recovery (Phase 2)
 │   ├── cost-engine/              # (Phase 5) Pure deterministic cost & savings calculator
 │   ├── pricing/                  # (Phase 4) Structured provider pricing registry
 │   ├── recommendations/          # (Phase 4–5) Quality-tier-constrained model recommendations
-│   ├── validation/               # Zod schemas (env in Phase 0; workload/AI/lead in Phases 2–7)
+│   ├── validation/               # Zod schemas (env.ts in Phase 0; workload.ts in Phase 2)
 │   ├── security/                 # Server-only guards, rate limiting, budget enforcement
 │   └── db/                       # (Phase 7) Supabase PostgreSQL data access layer
 └── types/                        # Shared TypeScript domain contracts (zero runtime deps)
@@ -82,6 +78,14 @@ tests/
 ```
 
 *(Note: Directories for later phases — `cost-engine/`, `pricing/`, `recommendations/`, and `db/` — remain omitted on disk until their dedicated phases to avoid dead stubs.)*
+
+### Phase 2 Workload State, Validation & Persistence Design
+1. **Centralized Provider/Model Registry (`src/lib/models/registry.ts`):** Holds verified providers (`openai`, `anthropic`, `google`, `mistral`, `deepseek`, `groq`) and flagship/mid-tier/smallest model entries completely separate from UI components and pricing.
+2. **Schema & Cross-Field Validation (`src/lib/validation/workload.ts`):** `workloadInputSchema` validates non-negative finite numbers, `0–100` percentage bounds, supported task types & quality tiers, and rejects cross-provider model mismatches via `.superRefine()`.
+3. **Hydration-Safe Persistence (`src/lib/persistence/workload-storage.ts`, `src/hooks/useWorkloadStore.ts`):**
+   - `useIsHydrated()` uses `useSyncExternalStore` (`false` during SSR/initial hydration pass, `true` on client) so SSR renders loading placeholders and never overwrites existing `localStorage` data during mount.
+   - Stored JSON uses a versioned envelope (`tokenwise.workloads.v1`) validated item-by-item with Zod; corrupted or outdated payloads recover cleanly to valid defaults without crashing.
+   - Unsaved per-workload form drafts are preserved in memory (`draftsById`) when switching between workload cards.
 
 ### Architectural Boundaries
 1. **Cost Engine Isolation:** `src/lib/cost-engine/`, `src/lib/pricing/`, and `src/lib/recommendations/` must never import `react`, `next/*`, or UI components. They accept validated TypeScript domain objects and return deterministic numeric outputs.
