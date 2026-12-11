@@ -111,7 +111,9 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileOpen(false)}
+                onClick={() => {
+                  window.requestAnimationFrame(() => setMobileOpen(false));
+                }}
                 className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
               >
                 {item.label}
@@ -123,7 +125,9 @@ export function Navbar() {
                 variant="primary"
                 size="md"
                 className="w-full"
-                onClick={() => setMobileOpen(false)}
+                onClick={() => {
+                  window.requestAnimationFrame(() => setMobileOpen(false));
+                }}
               >
                 Analyze my LLM costs
               </LinkButton>

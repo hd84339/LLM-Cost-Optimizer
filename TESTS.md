@@ -35,13 +35,26 @@ This document tracks actual test suites, coverage scope, and observed verificati
    - Verifies creating, editing, provider-model filtering, switching without data loss, persistence across `page.reload()`, mobile (`375x812`) zero horizontal overflow, and selective deletion.
    - Verifies graceful recovery banner when `localStorage` contains malformed JSON.
 
+### Phase 3
+1. `tests/unit/ai-extraction.server.test.ts` (6 tests, Node environment)
+   - Verifies extraction of complete and partial workload descriptions with `explicit` / `inferred` / `missing` provenance.
+   - Verifies unsupported providers/models and out-of-range numeric values are cleared (`null` / `missing`) and flagged with warnings rather than invented.
+   - Verifies malformed non-JSON responses, Zod schema failures, missing API keys (`503`), upstream provider errors (`502`), and timeouts (`504`).
+   - Verifies `/api/ai/extract-workload` route validation (`400`), missing-key fallback (`503`), and IP rate limiting (`429`).
+2. `tests/unit/ai-intake.test.tsx` (2 tests, jsdom)
+   - Verifies blocking confirmation until missing fields are filled, editing extracted fields before confirmation, and adding confirmed workloads into Phase 2 `WorkloadWorkspace`.
+   - Verifies Phase 2 manual workload creation continues working independently when AI extraction fails.
+3. `tests/e2e/ai-intake.spec.ts` (2 Playwright tests)
+   - Mocks `/api/ai/extract-workload` to test plain-English extraction, missing-field completion, confirmation into Phase 2 storage, reload persistence, and desktop (`1440x900`) / mobile (`375x812`) layouts.
+   - Verifies fallback to manual Phase 2 workload creation when AI endpoint returns `503`.
+
 ## Latest Observed Run Results
-- **2026-12-11 (Phase 2):**
+- **2026-12-11 (Phase 3):**
   - `npm run typecheck`: Passed (0 errors).
   - `npm run lint`: Passed (0 errors/warnings).
-  - `npm run build`: Passed (Turbopack production build succeeded; routes `/`, `/_not-found`, `/analyze`, `/api/health`).
-  - `npm run test`: Passed — `env.test.ts` (5/5) + `landing.test.tsx` (5/5) + `workload.test.tsx` (8/8) = **18/18 tests passed** in 3.78s (run with `BypassSandbox: true`).
-  - `npm run test:e2e`: Passed — `health.spec.ts` (2/2) + `landing.spec.ts` (2/2) + `workload.spec.ts` (2/2) = **6/6 Playwright Chromium tests passed** in 18.1s (run with `BypassSandbox: true`).
+  - `npm run build`: Passed (Turbopack production build succeeded; routes `/`, `/_not-found`, `/analyze`, `/api/ai/extract-workload`, `/api/health`).
+  - `npm run test`: Passed — `env.test.ts` (5/5) + `landing.test.tsx` (5/5) + `workload.test.tsx` (8/8) + `ai-extraction.server.test.ts` (6/6) + `ai-intake.test.tsx` (2/2) = **26/26 tests passed** in 7.16s (run with `BypassSandbox: true`).
+  - `npm run test:e2e`: Passed — `health.spec.ts` (2/2) + `landing.spec.ts` (2/2) + `workload.spec.ts` (2/2) + `ai-intake.spec.ts` (2/2) = **8/8 Playwright Chromium tests passed** in 33.1s (run with `BypassSandbox: true`).
 
 ## Planned Test Suites (Phases 1–9)
 - **Phase 1:** Landing layout, navigation, CTA routing, accessibility basics, responsive E2E checks.

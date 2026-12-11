@@ -10,29 +10,27 @@ import type {
   WorkloadLine,
 } from "@/types";
 
-export const providerIdSchema = z.enum([
-  "openai",
-  "anthropic",
-  "google",
-  "mistral",
-  "deepseek",
-  "groq",
-]);
+export const providerIdSchema = z.enum(
+  ["openai", "anthropic", "google", "mistral", "deepseek", "groq"],
+  { errorMap: () => ({ message: "Select a supported provider." }) },
+);
 
-export const taskTypeSchema = z.enum([
-  "chat",
-  "classification_extraction",
-  "summarization",
-  "code_generation",
-  "rag_qa",
-  "agentic_multistep",
-]);
+export const taskTypeSchema = z.enum(
+  [
+    "chat",
+    "classification_extraction",
+    "summarization",
+    "code_generation",
+    "rag_qa",
+    "agentic_multistep",
+  ],
+  { errorMap: () => ({ message: "Select a supported task type." }) },
+);
 
-export const qualityRequirementSchema = z.enum([
-  "must_stay_frontier",
-  "good_enough",
-  "cheapest_that_works",
-]);
+export const qualityRequirementSchema = z.enum(
+  ["must_stay_frontier", "good_enough", "cheapest_that_works"],
+  { errorMap: () => ({ message: "Select a quality requirement." }) },
+);
 
 function finiteNonNegativeNumber(label: string) {
   return z

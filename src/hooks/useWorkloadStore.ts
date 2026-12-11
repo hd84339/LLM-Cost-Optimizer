@@ -99,6 +99,45 @@ export function useWorkloadStore() {
     return created;
   }, [persist, workloads]);
 
+  const addConfiguredWorkload = useCallback(
+    (input: WorkloadFormInput): UpdateWorkloadResult & { readonly workload?: WorkloadLine } => {
+      const parsed = workloadInputSchema.safeParse(input);
+      if (!parsed.success) {
+        const firstIssue = parsed.error.issues[0];
+        return {
+          success: false,
+          error: firstIssue?.message ?? "Please review the highlighted fields.",
+        };
+      }
+
+      const created = createDefaultWorkload({
+        label:
+          parsed.data.label.trim() || `Workload #${workloads.length + 1}`,
+        provider: parsed.data.provider,
+        modelId: parsed.data.modelId,
+        monthlyRequests: parsed.data.monthlyRequests,
+        avgInputTokens: parsed.data.avgInputTokens,
+        avgOutputTokens: parsed.data.avgOutputTokens,
+        taskType: parsed.data.taskType,
+        qualityRequirement: parsed.data.qualityRequirement,
+        repeatedPrefixSharePct: parsed.data.repeatedPrefixSharePct,
+        batchEligibleSharePct: parsed.data.batchEligibleSharePct,
+      });
+
+      const nextWorkloads = [...workloads, created];
+      setPersistedState({
+        workloads: nextWorkloads,
+        activeWorkloadId: created.id,
+        recoveredFromCorruption: false,
+        hasStoredData: true,
+      });
+      persist(nextWorkloads, created.id);
+
+      return { success: true, workload: created };
+    },
+    [persist, workloads],
+  );
+
   const updateWorkload = useCallback(
     (id: string, input: WorkloadFormInput): UpdateWorkloadResult => {
       const parsed = workloadInputSchema.safeParse(input);
@@ -187,6 +226,7 @@ export function useWorkloadStore() {
     saveDraft,
     discardDraft,
     addWorkload,
+    addConfiguredWorkload,
     updateWorkload,
     removeWorkload,
     resetWorkloads,

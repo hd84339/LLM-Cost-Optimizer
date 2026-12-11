@@ -6,7 +6,7 @@
 
 ### Mandatory Product Features
 - [x] Multi-provider LLM workload configuration *(Phase 2 — 6 verified providers, React Hook Form + Zod + localStorage persistence)*
-- [ ] Plain-English workload extraction using a server-side LLM with manual fallback *(Phase 3)*
+- [x] Plain-English workload extraction using a server-side LLM with manual fallback *(Phase 3 — `POST /api/ai/extract-workload`, provenance-aware review UI, Zod validation)*
 - [ ] Provider pricing registry and documented quality tiers (`PRICING_SOURCES.md`, `MODEL_TIERS.md`) *(Phase 4)*
 - [ ] Deterministic cost calculation engine *(Phase 5)*
 - [ ] Model downgrade recommendations based on documented quality tiers *(Phase 4–5)*
@@ -50,8 +50,10 @@ TokenWise follows a strict layered architecture inside `src/` so deterministic f
 ```text
 src/
 ├── app/                          # Next.js App Router pages & server API route handlers
-│   ├── api/health/route.ts       # Phase 0 health probe
-│   ├── analyze/page.tsx          # Phase 2 multi-workload configuration workspace
+│   ├── api/
+│   │   ├── health/route.ts       # Phase 0 health probe
+│   │   └── ai/extract-workload/route.ts # Phase 3 server-side AI intake route
+│   ├── analyze/page.tsx          # Phase 2–3 workload & AI intake workspace
 │   ├── layout.tsx                # Root App Router layout & metadata
 │   ├── page.tsx                  # TokenWise landing page (Phase 1)
 │   └── globals.css               # Design system tokens & Tailwind CSS entry
@@ -59,17 +61,18 @@ src/
 │   ├── shared/                   # Reusable design system & shell primitives
 │   └── features/
 │       ├── landing/              # Landing page sections (Phase 1)
-│       └── workload/             # Workload workspace, summary list, and editor form (Phase 2)
+│       └── workload/             # Manual editor, summary list, AI intake & review cards
 ├── hooks/                        # Client state hooks (useWorkloadStore, useIsHydrated)
 ├── lib/                          # Framework-agnostic business logic & utilities
 │   ├── utils.ts                  # Shared class-name helper (`cn`)
+│   ├── ai/                       # (Phase 3) Prompt builder, multi-provider REST client, normalizer
 │   ├── models/registry.ts        # Verified 6-provider model catalog (Phase 2; zero prices)
 │   ├── persistence/              # Versioned localStorage persistence & safe recovery (Phase 2)
 │   ├── cost-engine/              # (Phase 5) Pure deterministic cost & savings calculator
 │   ├── pricing/                  # (Phase 4) Structured provider pricing registry
 │   ├── recommendations/          # (Phase 4–5) Quality-tier-constrained model recommendations
-│   ├── validation/               # Zod schemas (env.ts in Phase 0; workload.ts in Phase 2)
-│   ├── security/                 # Server-only guards, rate limiting, budget enforcement
+│   ├── validation/               # Zod schemas (env.ts, workload.ts, ai-intake.ts)
+│   ├── security/                 # Server-only guards, AI rate limiter & daily budget cap
 │   └── db/                       # (Phase 7) Supabase PostgreSQL data access layer
 └── types/                        # Shared TypeScript domain contracts (zero runtime deps)
 tests/
@@ -91,6 +94,11 @@ tests/
 1. **Cost Engine Isolation:** `src/lib/cost-engine/`, `src/lib/pricing/`, and `src/lib/recommendations/` must never import `react`, `next/*`, or UI components. They accept validated TypeScript domain objects and return deterministic numeric outputs.
 2. **AI Boundary:** Server-side LLM calls (Phase 3) may only extract structured workload fields into a Zod-validated schema. The LLM never computes prices, discounts, or final model recommendations.
 3. **Secret Isolation:** `src/lib/security/env-guard.ts` enforces that server credentials (`SUPABASE_SERVICE_ROLE_KEY`, `LLM_API_KEY`, `RESEND_API_KEY`) are only read in server contexts and never bundled into `NEXT_PUBLIC_*` client payloads.
+
+### Phase 3 Plain-English AI Intake & Server Boundary
+1. **Server-Only LLM Adapter (`src/lib/ai/llm-client.ts`):** Uses native `fetch` with `AbortSignal.timeout(LLM_REQUEST_TIMEOUT_MS)` against OpenAI, Anthropic, or Google Gemini REST APIs. `LLM_API_KEY` is read exclusively via `getServerEnv()` and never exposed to client bundles or logged.
+2. **Guardrails (`src/lib/security/ai-guardrails.ts`):** Enforces input length (`AI_INTAKE_MIN_CHARS`–`LLM_MAX_INPUT_CHARS`), fixed-window IP rate limiting, and a UTC daily USD spending budget (`LLM_DAILY_BUDGET_USD`).
+3. **Two-Stage Validation (`src/lib/validation/ai-intake.ts`):** Raw LLM JSON is validated via `rawLlmExtractionPayloadSchema`, then normalized deterministically against `src/lib/models/registry.ts` preserving `explicit` / `inferred` / `missing` provenance. Final confirmation runs through Phase 2's `workloadInputSchema` and `addConfiguredWorkload()`.
 
 ## 3. Data Flow Overview *(Planned Phases 2–8)*
 

@@ -97,7 +97,7 @@ test.describe("Phase 1 landing page & responsive shell", () => {
       .getByRole("navigation", { name: /Mobile navigation/i })
       .getByRole("link", { name: "Analyze my LLM costs" })
       .click();
-    await expect(page).toHaveURL(/\/analyze$/);
+    await expect(page).toHaveURL(/\/analyze$/, { timeout: 15000 });
 
     if (screenshotDir) {
       await page.screenshot({

@@ -2,6 +2,7 @@
 
 import { AlertCircle, Info, RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { AiWorkloadIntake } from "@/components/features/workload/AiWorkloadIntake";
 import { WorkloadEditorForm } from "@/components/features/workload/WorkloadEditorForm";
 import { WorkloadSummaryList } from "@/components/features/workload/WorkloadSummaryList";
 import { Badge } from "@/components/shared/Badge";
@@ -22,6 +23,7 @@ function WorkloadWorkspaceContent() {
     saveDraft,
     discardDraft,
     addWorkload,
+    addConfiguredWorkload,
     updateWorkload,
     removeWorkload,
     resetWorkloads,
@@ -33,10 +35,12 @@ function WorkloadWorkspaceContent() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-800 bg-[#0b1224] px-4 py-3.5 sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-2.5 text-sm text-slate-300">
-          <Badge variant="accent">Phase 2 &middot; Draft Persistence Active</Badge>
+          <Badge variant="accent">
+            Phase 3 &middot; AI Intake &amp; Persistence Active
+          </Badge>
           <span>
-            Workloads save to browser storage across reloads. Cost engine and AI
-            intake follow in Phases 3–5.
+            Describe workloads in plain English or configure manually below.
+            Cost calculations follow in Phases 4–5.
           </span>
         </div>
 
@@ -92,6 +96,8 @@ function WorkloadWorkspaceContent() {
           </p>
         </div>
       )}
+
+      <AiWorkloadIntake onConfirmWorkload={addConfiguredWorkload} />
 
       <div className="grid items-start gap-6 lg:grid-cols-12">
         <div className="lg:col-span-4">

@@ -61,3 +61,20 @@ Chronological record of engineering work, architectural decisions, and verificat
 - `npm run build`: Passed (exit code 0).
 - `npm run test`: Passed — 3 test files, 18/18 unit/component tests passed (`env.test.ts`, `landing.test.tsx`, `workload.test.tsx`).
 - `npm run test:e2e`: Passed — 3 test files, 6/6 Playwright Chromium tests passed (`health.spec.ts`, `landing.spec.ts`, `workload.spec.ts`) including reload persistence, malformed JSON recovery, and desktop/mobile layout screenshots.
+
+## 2026-12-11 — Phase 3: Plain-English AI Intake
+
+### Summary of Work
+- Added strict server-side AI extraction client (`src/lib/ai/llm-client.ts`) supporting `openai`, `anthropic`, and `google` REST APIs via native `fetch` with `AbortSignal.timeout` (zero extra AI SDK dependencies).
+- Implemented extraction prompt (`src/lib/ai/extraction-prompt.ts`) grounded dynamically in the Phase 2 provider/model registry (`src/lib/models/registry.ts`) and documented in `PROMPTS.md`.
+- Implemented two-stage validation (`src/lib/validation/ai-intake.ts`, `src/lib/ai/extract-workloads.ts`): Zod validation of raw LLM JSON (`rawLlmExtractionPayloadSchema`) followed by deterministic normalization preserving `explicit` / `inferred` / `missing` provenance and flagging unsupported providers/models or invalid numbers for manual review.
+- Added server-side guardrails (`src/lib/security/ai-guardrails.ts`) and route handler (`src/app/api/ai/extract-workload/route.ts`) enforcing input length (`10–4,000` chars), fixed-window IP rate limiting, UTC daily USD spending budget, and sanitized error logging.
+- Built Plain-English AI Intake & Candidate Review UI (`src/components/features/workload/AiWorkloadIntake.tsx`, `AiCandidateReviewCard.tsx`) integrated into `WorkloadWorkspace` and connected to Phase 2's `useWorkloadStore.addConfiguredWorkload` so confirmed entries persist to `localStorage` and manual workload entry remains independently usable on AI failure.
+- Updated `.env.example`, `src/lib/validation/env.ts`, `ARCHITECTURE.md`, `PROMPTS.md`, and `TESTS.md`.
+
+### Verification
+- `npm run typecheck`: Passed (exit code 0).
+- `npm run lint`: Passed (exit code 0).
+- `npm run build`: Passed (exit code 0; routes `/`, `/_not-found`, `/analyze`, `/api/ai/extract-workload`, `/api/health`).
+- `npm run test`: Passed — 5 test files, 26/26 unit & component tests passed (`env.test.ts`, `landing.test.tsx`, `workload.test.tsx`, `ai-extraction.server.test.ts`, `ai-intake.test.tsx`).
+- `npm run test:e2e`: Passed — 4 test files, 8/8 Playwright Chromium tests passed (`health.spec.ts`, `landing.spec.ts`, `workload.spec.ts`, `ai-intake.spec.ts`) including mocked extraction, missing-field review & edit, confirmed persistence across reload, error fallback to Phase 2 manual mode, and desktop/mobile screenshots.
