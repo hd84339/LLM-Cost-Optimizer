@@ -48,13 +48,22 @@ This document tracks actual test suites, coverage scope, and observed verificati
    - Mocks `/api/ai/extract-workload` to test plain-English extraction, missing-field completion, confirmation into Phase 2 storage, reload persistence, and desktop (`1440x900`) / mobile (`375x812`) layouts.
    - Verifies fallback to manual Phase 2 workload creation when AI endpoint returns `503`.
 
+### Phase 4
+1. `tests/unit/pricing-and-tiers.test.ts` (9 tests)
+   - Verifies every pricing record maps to a valid provider and exact `MODEL_CATALOG` ID.
+   - Verifies non-negative USD per 1M token pricing, official `https://` source URLs, checked dates, and staleness helper.
+   - Verifies missing prompt caching prices and unsupported batch pricing are represented cleanly (`supported: false` / `null`) without inventing numbers.
+   - Verifies retired (`gpt-4.1*`, `deepseek-chat`, `deepseek-reasoner`), `enterprise_only` (`llama-*` on Groq), and `unverified` (`mistral-medium-latest`) models are excluded from `getAvailablePricedModels()` and `getSelectableModelsForProvider()`.
+   - Verifies all active priced models have task-specific quality placements across all 6 task types with non-empty evidence, limitations, sources, and requirement eligibility checks.
+   - Verifies Phase 2 saved workload compatibility (including legacy retired IDs) and Phase 3 AI recognition/retired-model warning behavior.
+
 ## Latest Observed Run Results
-- **2026-12-11 (Phase 3):**
+- **2026-12-12 (Phase 4):**
   - `npm run typecheck`: Passed (0 errors).
   - `npm run lint`: Passed (0 errors/warnings).
-  - `npm run build`: Passed (Turbopack production build succeeded; routes `/`, `/_not-found`, `/analyze`, `/api/ai/extract-workload`, `/api/health`).
-  - `npm run test`: Passed — `env.test.ts` (5/5) + `landing.test.tsx` (5/5) + `workload.test.tsx` (8/8) + `ai-extraction.server.test.ts` (6/6) + `ai-intake.test.tsx` (2/2) = **26/26 tests passed** in 7.16s (run with `BypassSandbox: true`).
-  - `npm run test:e2e`: Passed — `health.spec.ts` (2/2) + `landing.spec.ts` (2/2) + `workload.spec.ts` (2/2) + `ai-intake.spec.ts` (2/2) = **8/8 Playwright Chromium tests passed** in 33.1s (run with `BypassSandbox: true`).
+  - `npm run build`: Passed (Turbopack production build succeeded).
+  - `npm run test`: Passed — `env.test.ts` (5/5) + `landing.test.tsx` (5/5) + `workload.test.tsx` (8/8) + `ai-extraction.server.test.ts` (6/6) + `ai-intake.test.tsx` (2/2) + `pricing-and-tiers.test.ts` (9/9) = **35/35 tests passed** in 23.09s (run with `BypassSandbox: true`).
+  - `npm run test:e2e`: Passed — `npx playwright test --workers=1` ran all 4 files (`health.spec.ts`, `landing.spec.ts`, `workload.spec.ts`, `ai-intake.spec.ts`) = **8/8 Playwright Chromium tests passed** in 51.4s (run with `BypassSandbox: true`).
 
 ## Planned Test Suites (Phases 1–9)
 - **Phase 1:** Landing layout, navigation, CTA routing, accessibility basics, responsive E2E checks.

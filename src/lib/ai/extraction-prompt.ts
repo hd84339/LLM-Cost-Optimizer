@@ -10,9 +10,11 @@ function buildRegistryReferenceBlock(): string {
     (p) => `- "${p.id}" (${p.name})`,
   ).join("\n");
 
-  const modelsList = MODEL_CATALOG.map(
-    (m) => `- provider="${m.provider}", modelId="${m.id}" (${m.displayName})`,
-  ).join("\n");
+  const modelsList = MODEL_CATALOG.filter(
+    (m) => m.availabilityStatus !== "retired",
+  )
+    .map((m) => `- provider="${m.provider}", modelId="${m.id}" (${m.displayName})`)
+    .join("\n");
 
   const taskList = TASK_TYPE_OPTIONS.map(
     (t) => `- "${t.value}" (${t.label}: ${t.description})`,

@@ -18,7 +18,7 @@ import {
   Select,
 } from "@/components/shared/FormControls";
 import {
-  getModelsForProvider,
+  getSelectableModelsForProvider,
   MODEL_SIZE_TIER_LABELS,
   PROVIDERS,
   QUALITY_REQUIREMENT_OPTIONS,
@@ -112,7 +112,7 @@ export function AiCandidateReviewCard({
   const selectedProvider = useWatch({ control, name: "provider" });
   const isKnownProvider = PROVIDERS.some((p) => p.id === selectedProvider);
   const availableModels = isKnownProvider
-    ? getModelsForProvider(selectedProvider as LlmProviderId)
+    ? getSelectableModelsForProvider(selectedProvider as LlmProviderId)
     : [];
 
   const missingCount = [

@@ -22,8 +22,8 @@ import {
 import {
   getDefaultModelForProvider,
   getModelById,
-  getModelsForProvider,
   getProviderById,
+  getSelectableModelsForProvider,
   MODEL_SIZE_TIER_LABELS,
   PROVIDERS,
   QUALITY_REQUIREMENT_OPTIONS,
@@ -90,8 +90,14 @@ export function WorkloadEditorForm({
   const selectedQuality = useWatch({ control, name: "qualityRequirement" });
 
   const providerMeta = getProviderById(selectedProvider);
-  const availableModels = getModelsForProvider(selectedProvider);
+  const selectableModels = getSelectableModelsForProvider(selectedProvider);
   const activeModelMeta = getModelById(selectedProvider, selectedModelId);
+  const availableModels =
+    activeModelMeta &&
+    activeModelMeta.availabilityStatus === "retired" &&
+    !selectableModels.some((m) => m.id === activeModelMeta.id)
+      ? [activeModelMeta, ...selectableModels]
+      : selectableModels;
 
   function handleProviderChange(nextProvider: LlmProviderId) {
     const defaultModel = getDefaultModelForProvider(nextProvider);

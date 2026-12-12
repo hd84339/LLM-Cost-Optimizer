@@ -78,3 +78,20 @@ Chronological record of engineering work, architectural decisions, and verificat
 - `npm run build`: Passed (exit code 0; routes `/`, `/_not-found`, `/analyze`, `/api/ai/extract-workload`, `/api/health`).
 - `npm run test`: Passed — 5 test files, 26/26 unit & component tests passed (`env.test.ts`, `landing.test.tsx`, `workload.test.tsx`, `ai-extraction.server.test.ts`, `ai-intake.test.tsx`).
 - `npm run test:e2e`: Passed — 4 test files, 8/8 Playwright Chromium tests passed (`health.spec.ts`, `landing.spec.ts`, `workload.spec.ts`, `ai-intake.spec.ts`) including mocked extraction, missing-field review & edit, confirmed persistence across reload, error fallback to Phase 2 manual mode, and desktop/mobile screenshots.
+
+## 2026-12-11 — Phase 4: Pricing Registry and Model Quality Tiers
+
+### Summary of Work
+- Audited all 27 Phase 2 model IDs against official provider pricing pages (`openai.com/api/pricing/`, `platform.claude.com/docs/en/about-claude/pricing`, `ai.google.dev/gemini-api/docs/pricing`, `mistral.ai/pricing`, `api-docs.deepseek.com/`, `groq.com/pricing`, `console.groq.com/docs/prompt-caching`) on `2026-12-11`.
+- Updated `src/types/index.ts` and `src/lib/models/registry.ts` with `availabilityStatus` (`available` | `retired` | `enterprise_only` | `unverified`) and `replacementModelId` compatibility links while preserving Phase 2 saved workload compatibility and adding `getSelectableModelsForProvider`.
+- Updated `WorkloadEditorForm.tsx`, `AiCandidateReviewCard.tsx`, `extraction-prompt.ts`, and `ai-intake.ts` so retired models are excluded from new selection and flagged with replacement recommendations in AI extraction.
+- Implemented typed official pricing registry (`src/lib/pricing/registry.ts`) separating standard token pricing, prompt caching rules, and batch pricing metadata without inventing missing rates or stacking assumptions.
+- Implemented task-specific model quality tier profiles (`src/lib/recommendations/quality-tiers.ts`) across all 6 task types (`chat`, `classification_extraction`, `summarization`, `code_generation`, `rag_qa`, `agentic_multistep`) with confidence tags (`benchmark_backed` | `documented` | `provisional`), evidence summaries, and limitations.
+- Updated `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `ARCHITECTURE.md`, `TESTS.md`, and `playwright.config.ts` (optional `PLAYWRIGHT_CHANNEL`).
+
+### Verification
+- `npm run typecheck`: Passed (exit code 0).
+- `npm run lint`: Passed (exit code 0).
+- `npm run build`: Passed (exit code 0).
+- `npm run test`: Passed — 6 test files, 35/35 unit & component tests passed (including 9 new tests in `tests/unit/pricing-and-tiers.test.ts`).
+- `npm run test:e2e`: Passed — 4 test files, 8/8 Playwright Chromium tests passed sequentially (`--workers=1`).

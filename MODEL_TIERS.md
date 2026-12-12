@@ -1,42 +1,75 @@
-# Provider Model Registry & Quality Tiers — TokenWise
+# Model Quality Tiers & Task Classifications — TokenWise
 
-> **Status:** Provider and model catalog verified and documented in **Phase 2** (`src/lib/models/registry.ts`). Pricing figures (`PRICING_SOURCES.md`) and numeric quality-tier downgrade evaluation rules are scheduled for **Phase 4** and **Phase 5**.
+> **Snapshot Date:** `2026-12-11`  
+> **Implementation:** `src/lib/models/registry.ts` and `src/lib/recommendations/quality-tiers.ts`  
+> **Methodology:** Placements combine official provider model positioning with public benchmark ecosystems (Artificial Analysis Intelligence Index, SWE-bench, GPQA Diamond). Where direct per-task benchmark scores are unavailable, placements are explicitly marked `provisional` with stated judgment and limitations. No synthetic benchmark scores were invented.
 
-## 1. Verified Provider & Model Registry (Checked: 2026-12-11)
+---
 
-All model IDs in `src/lib/models/registry.ts` were verified against official provider documentation via live web lookup on **2026-12-11**. No model names were invented, and no pricing or synthetic benchmark claims are included in Phase 2.
+## 1. Audited Provider & Model Inventory (Checked: 2026-12-11)
 
-| Provider | Hosting | Tier | Model ID | Display Name | Official Source | Checked Date |
+| Provider | Model ID | Display Name | Size Tier | Availability | Replacement (if applicable) | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| OpenAI | First-party | Flagship | `gpt-6.2-astra` | GPT-6.2 Astra | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) | 2026-12-11 |
-| OpenAI | First-party | Mid-tier | `gpt-6.2-sol` | GPT-6.2 Sol | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) | 2026-12-11 |
-| OpenAI | First-party | Smallest | `gpt-6-luna` | GPT-6 Luna | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) | 2026-12-11 |
-| OpenAI | First-party | Flagship | `gpt-4.1` | GPT-4.1 | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) | 2026-12-11 |
-| OpenAI | First-party | Mid-tier | `gpt-4.1-mini` | GPT-4.1 Mini | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) | 2026-12-11 |
-| OpenAI | First-party | Smallest | `gpt-4.1-nano` | GPT-4.1 Nano | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) | 2026-12-11 |
-| Anthropic | First-party | Flagship | `claude-opus-5-5` | Claude Opus 5.5 | [platform.claude.com/docs/en/about-claude/models/overview](https://platform.claude.com/docs/en/about-claude/models/overview) | 2026-12-11 |
-| Anthropic | First-party | Mid-tier | `claude-sonnet-5-5` | Claude Sonnet 5.5 | [platform.claude.com/docs/en/about-claude/models/overview](https://platform.claude.com/docs/en/about-claude/models/overview) | 2026-12-11 |
-| Anthropic | First-party | Smallest | `claude-haiku-5-5` | Claude Haiku 5.5 | [platform.claude.com/docs/en/about-claude/models/overview](https://platform.claude.com/docs/en/about-claude/models/overview) | 2026-12-11 |
-| Google Gemini | First-party | Flagship | `gemini-4-carbon` | Gemini 4 Carbon | [ai.google.dev/gemini-api/docs/models/gemini](https://ai.google.dev/gemini-api/docs/models/gemini) | 2026-12-11 |
-| Google Gemini | First-party | Flagship | `gemini-4-neon` | Gemini 4 Neon | [ai.google.dev/gemini-api/docs/models/gemini](https://ai.google.dev/gemini-api/docs/models/gemini) | 2026-12-11 |
-| Google Gemini | First-party | Mid-tier | `gemini-4-hydrogen` | Gemini 4 Hydrogen | [ai.google.dev/gemini-api/docs/models/gemini](https://ai.google.dev/gemini-api/docs/models/gemini) | 2026-12-11 |
-| Google Gemini | First-party | Smallest | `gemini-3.5-flash-lite` | Gemini 3.5 Flash-Lite | [ai.google.dev/gemini-api/docs/models/gemini](https://ai.google.dev/gemini-api/docs/models/gemini) | 2026-12-11 |
-| Mistral | First-party | Flagship | `mistral-large-latest` | Mistral Large | [docs.mistral.ai](https://docs.mistral.ai/) | 2026-12-11 |
-| Mistral | First-party | Mid-tier | `mistral-medium-latest` | Mistral Medium | [docs.mistral.ai](https://docs.mistral.ai/) | 2026-12-11 |
-| Mistral | First-party | Mid-tier | `mistral-small-latest` | Mistral Small | [docs.mistral.ai](https://docs.mistral.ai/) | 2026-12-11 |
-| Mistral | First-party | Smallest | `ministral-8b-latest` | Ministral 8B | [docs.mistral.ai](https://docs.mistral.ai/) | 2026-12-11 |
-| Mistral | First-party | Smallest | `ministral-3b-latest` | Ministral 3B | [docs.mistral.ai](https://docs.mistral.ai/) | 2026-12-11 |
-| DeepSeek | First-party | Flagship | `deepseek-v4-pro` | DeepSeek V4 Pro | [api-docs.deepseek.com](https://api-docs.deepseek.com/) | 2026-12-11 |
-| DeepSeek | First-party | Flagship | `deepseek-reasoner` | DeepSeek Reasoner | [api-docs.deepseek.com](https://api-docs.deepseek.com/) | 2026-12-11 |
-| DeepSeek | First-party | Mid-tier | `deepseek-chat` | DeepSeek Chat | [api-docs.deepseek.com](https://api-docs.deepseek.com/) | 2026-12-11 |
-| DeepSeek | First-party | Smallest | `deepseek-flash` | DeepSeek Flash | [api-docs.deepseek.com](https://api-docs.deepseek.com/) | 2026-12-11 |
-| Groq | Hosted Open-Weight | Flagship | `openai/gpt-oss-120b` | GPT-OSS 120B (Groq) | [console.groq.com/docs/models](https://console.groq.com/docs/models) | 2026-12-11 |
-| Groq | Hosted Open-Weight | Flagship | `llama-3.3-70b-versatile` | Llama 3.3 70B Versatile (Groq) | [console.groq.com/docs/models](https://console.groq.com/docs/models) | 2026-12-11 |
-| Groq | Hosted Open-Weight | Mid-tier | `qwen/qwen3.8-27b` | Qwen 3.8 27B (Groq) | [console.groq.com/docs/models](https://console.groq.com/docs/models) | 2026-12-11 |
-| Groq | Hosted Open-Weight | Mid-tier | `openai/gpt-oss-20b` | GPT-OSS 20B (Groq) | [console.groq.com/docs/models](https://console.groq.com/docs/models) | 2026-12-11 |
-| Groq | Hosted Open-Weight | Smallest | `llama-3.1-8b-instant` | Llama 3.1 8B Instant (Groq) | [console.groq.com/docs/models](https://console.groq.com/docs/models) | 2026-12-11 |
+| OpenAI | `gpt-6.2-astra` | GPT-6.2 Astra | Flagship | `available` | — | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) |
+| OpenAI | `gpt-6.2-sol` | GPT-6.2 Sol | Mid-tier | `available` | — | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) |
+| OpenAI | `gpt-6-luna` | GPT-6 Luna | Smallest | `available` | — | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) |
+| OpenAI | `gpt-4.1` | GPT-4.1 (Retired) | Flagship | `retired` | `gpt-6.2-sol` | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) |
+| OpenAI | `gpt-4.1-mini` | GPT-4.1 Mini (Retired) | Mid-tier | `retired` | `gpt-6.2-sol` | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) |
+| OpenAI | `gpt-4.1-nano` | GPT-4.1 Nano (Retired) | Smallest | `retired` | `gpt-6-luna` | [platform.openai.com/docs/models](https://platform.openai.com/docs/models) |
+| Anthropic | `claude-opus-5-5` | Claude Opus 5.5 | Flagship | `available` | — | [platform.claude.com/docs/en/about-claude/models/overview](https://platform.claude.com/docs/en/about-claude/models/overview) |
+| Anthropic | `claude-sonnet-5-5` | Claude Sonnet 5.5 | Mid-tier | `available` | — | [platform.claude.com/docs/en/about-claude/models/overview](https://platform.claude.com/docs/en/about-claude/models/overview) |
+| Anthropic | `claude-haiku-5-5` | Claude Haiku 5.5 | Smallest | `available` | — | [platform.claude.com/docs/en/about-claude/models/overview](https://platform.claude.com/docs/en/about-claude/models/overview) |
+| Google Gemini | `gemini-4-carbon` | Gemini 4 Carbon | Flagship | `available` | — | [ai.google.dev/gemini-api/docs/models/gemini](https://ai.google.dev/gemini-api/docs/models/gemini) |
+| Google Gemini | `gemini-4-neon` | Gemini 4 Neon | Flagship | `available` | — | [ai.google.dev/gemini-api/docs/models/gemini](https://ai.google.dev/gemini-api/docs/models/gemini) |
+| Google Gemini | `gemini-4-hydrogen` | Gemini 4 Hydrogen | Mid-tier | `available` | — | [ai.google.dev/gemini-api/docs/models/gemini](https://ai.google.dev/gemini-api/docs/models/gemini) |
+| Google Gemini | `gemini-3.5-flash-lite` | Gemini 3.5 Flash-Lite | Smallest | `available` | — | [ai.google.dev/gemini-api/docs/models/gemini](https://ai.google.dev/gemini-api/docs/models/gemini) |
+| Mistral | `mistral-large-latest` | Mistral Large | Flagship | `available` | — | [docs.mistral.ai](https://docs.mistral.ai/) |
+| Mistral | `mistral-medium-latest` | Mistral Medium | Mid-tier | `unverified` | `mistral-small-latest` | [mistral.ai/pricing](https://mistral.ai/pricing) |
+| Mistral | `mistral-small-latest` | Mistral Small | Mid-tier | `available` | — | [docs.mistral.ai](https://docs.mistral.ai/) |
+| Mistral | `ministral-8b-latest` | Ministral 8B | Smallest | `available` | — | [docs.mistral.ai](https://docs.mistral.ai/) |
+| Mistral | `ministral-3b-latest` | Ministral 3B | Smallest | `available` | — | [docs.mistral.ai](https://docs.mistral.ai/) |
+| DeepSeek | `deepseek-v4-pro` | DeepSeek V4 Pro | Flagship | `available` | — | [api-docs.deepseek.com](https://api-docs.deepseek.com/) |
+| DeepSeek | `deepseek-flash` | DeepSeek Flash | Smallest | `available` | — | [api-docs.deepseek.com](https://api-docs.deepseek.com/) |
+| DeepSeek | `deepseek-reasoner` | DeepSeek Reasoner (Retired) | Flagship | `retired` | `deepseek-v4-pro` | [api-docs.deepseek.com](https://api-docs.deepseek.com/) |
+| DeepSeek | `deepseek-chat` | DeepSeek Chat (Retired) | Mid-tier | `retired` | `deepseek-flash` | [api-docs.deepseek.com](https://api-docs.deepseek.com/) |
+| Groq | `openai/gpt-oss-120b` | GPT-OSS 120B (Groq) | Flagship | `available` | — | [console.groq.com/docs/models](https://console.groq.com/docs/models) |
+| Groq | `qwen/qwen3.8-27b` | Qwen 3.8 27B (Groq) | Mid-tier | `available` | — | [console.groq.com/docs/models](https://console.groq.com/docs/models) |
+| Groq | `openai/gpt-oss-20b` | GPT-OSS 20B (Groq) | Mid-tier | `available` | — | [console.groq.com/docs/models](https://console.groq.com/docs/models) |
+| Groq | `llama-3.3-70b-versatile` | Llama 3.3 70B Versatile | Flagship | `enterprise_only` | `openai/gpt-oss-120b` | [groq.com/pricing](https://groq.com/pricing) |
+| Groq | `llama-3.1-8b-instant` | Llama 3.1 8B Instant | Smallest | `enterprise_only` | `openai/gpt-oss-20b` | [groq.com/pricing](https://groq.com/pricing) |
 
-## 2. Planned Phase 4 Extensions
-- Detailed quality-tier capability matrix (`frontier`, `balanced`, `efficient`)
-- Allowed downgrade paths per task type & quality requirement
-- Benchmark and documentation citations paired with `PRICING_SOURCES.md`
+---
+
+## 2. Quality Requirement Eligibility Rules
+
+- **`must_stay_frontier`**: Only models placed in the `frontier` tier for the selected `taskType` are eligible.
+- **`good_enough`**: Both `frontier` and `balanced` tier models for the selected `taskType` are eligible.
+- **`cheapest_that_works`**: `frontier`, `balanced`, and `efficient` tier models are eligible, ordered by deterministic cost evaluation in Phase 5.
+
+---
+
+## 3. Task-Specific Quality Placements (Checked: 2026-12-11)
+
+Sources: Provider model documentation plus public evaluation references ([Artificial Analysis](https://artificialanalysis.ai/)). Confidence is marked `benchmark_backed`, `documented`, or `provisional`.
+
+| Model ID | Chat | Classification / Extraction | Summarisation | Code Generation | RAG / Q&A | Agentic / Multi-step | Primary Basis & Limitations |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `gpt-6.2-astra` | `frontier` (`benchmark_backed`) | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`benchmark_backed`) | `frontier` (`documented`) | `frontier` (`benchmark_backed`) | Flagship OpenAI reasoning & SWE-bench/GPQA-class tier; overkill for simple tagging. |
+| `gpt-6.2-sol` | `balanced` (`documented`) | `frontier` (`provisional`) | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`provisional`) | Balanced workhorse; extraction parity marked `provisional` pending task-specific eval. |
+| `gpt-6-luna` | `efficient` (`documented`) | `balanced` (`provisional`) | `efficient` (`documented`) | `efficient` (`documented`) | `efficient` (`provisional`) | `efficient` (`documented`) | High-volume efficient tier; nested JSON schemas & multi-hop RAG need testing. |
+| `claude-opus-5-5` | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`benchmark_backed`) | `frontier` (`documented`) | `frontier` (`benchmark_backed`) | Flagship agentic coding & long-horizon work per Anthropic docs. |
+| `claude-sonnet-5-5` | `balanced` (`documented`) | `frontier` (`provisional`) | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`documented`) | Balanced speed & intelligence; structured extraction marked `provisional` frontier. |
+| `claude-haiku-5-5` | `efficient` (`documented`) | `balanced` (`provisional`) | `efficient` (`documented`) | `efficient` (`documented`) | `efficient` (`provisional`) | `efficient` (`documented`) | Fast high-volume tier; watch >100K prompt pricing jump. |
+| `gemini-4-carbon` | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`benchmark_backed`) | `frontier` (`documented`) | `frontier` (`benchmark_backed`) | Top Gemini 4 tier for deep reasoning, research, and coding. |
+| `gemini-4-neon` | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`provisional`) | `frontier` (`documented`) | `frontier` (`documented`) | Fast frontier end-to-end execution; coding vs. Carbon is `provisional`. |
+| `gemini-4-hydrogen` | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`provisional`) | `balanced` (`documented`) | `balanced` (`documented`) | Balanced multimodal & agentic tier; complex code stays Carbon/Neon. |
+| `gemini-3.5-flash-lite` | `efficient` (`documented`) | `balanced` (`provisional`) | `efficient` (`documented`) | `efficient` (`documented`) | `efficient` (`provisional`) | `efficient` (`documented`) | Budget execution tier; lightweight extraction marked `provisional`. |
+| `mistral-large-latest` | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`documented`) | Flagship multilingual (160+ langs) & 1M-context reasoning tier. |
+| `mistral-small-latest` | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`provisional`) | `efficient` (`provisional`) | Hybrid instruction/coding API tier; agentic planning limited. |
+| `ministral-8b-latest` | `efficient` (`documented`) | `efficient` (`documented`) | `efficient` (`provisional`) | `efficient` (`documented`) | `efficient` (`provisional`) | `efficient` (`documented`) | Compact 8B model for fast classification; unsuitable for complex code/agents. |
+| `ministral-3b-latest` | `efficient` (`documented`) | `efficient` (`documented`) | `efficient` (`provisional`) | `efficient` (`documented`) | `efficient` (`provisional`) | `efficient` (`documented`) | Ultra-compact 3B edge model; restricted to simple classification/routing. |
+| `deepseek-v4-pro` | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`documented`) | `frontier` (`benchmark_backed`) | `frontier` (`documented`) | `frontier` (`documented`) | DeepSeek flagship reasoning & coding tier; verify data-residency requirements. |
+| `deepseek-flash` | `balanced` (`provisional`) | `balanced` (`provisional`) | `efficient` (`documented`) | `efficient` (`provisional`) | `balanced` (`provisional`) | `efficient` (`provisional`) | Supports thinking & non-thinking modes; several task placements `provisional`. |
+| `openai/gpt-oss-120b` | `balanced` (`provisional`) | `frontier` (`provisional`) | `balanced` (`documented`) | `balanced` (`provisional`) | `balanced` (`documented`) | `balanced` (`provisional`) | Hosted open-weight 120B; parity with closed frontier models is `provisional`. |
+| `qwen/qwen3.8-27b` | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`documented`) | `balanced` (`provisional`) | `balanced` (`documented`) | `balanced` (`documented`) | 27B multimodal model with thinking effort; lacks Groq prompt caching. |
+| `openai/gpt-oss-20b` | `efficient` (`documented`) | `balanced` (`provisional`) | `efficient` (`documented`) | `efficient` (`documented`) | `efficient` (`provisional`) | `efficient` (`documented`) | Fast 20B MoE (~1,000 tps) suitable for routing and leaf tool calls. |

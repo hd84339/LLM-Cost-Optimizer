@@ -219,6 +219,24 @@ function normalizeModel(
       };
     }
 
+    if (matched.availabilityStatus === "retired") {
+      const replacementHint = matched.replacementModelId
+        ? ` Recommended replacement: ${matched.replacementModelId}.`
+        : "";
+      warnings.push(
+        `Model "${raw.rawMention ?? raw.value}" is retired.${replacementHint} Please select a currently available model.`,
+      );
+      return {
+        provider: providerField,
+        modelId: {
+          value: null,
+          status: "missing",
+          rawMention: raw.rawMention ?? raw.value,
+          note: "Retired model — choose an active replacement.",
+        },
+      };
+    }
+
     const resolvedProvider: ExtractedField<LlmProviderId> =
       providerField.value !== null
         ? providerField

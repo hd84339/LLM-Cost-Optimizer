@@ -7,7 +7,7 @@
 ### Mandatory Product Features
 - [x] Multi-provider LLM workload configuration *(Phase 2 — 6 verified providers, React Hook Form + Zod + localStorage persistence)*
 - [x] Plain-English workload extraction using a server-side LLM with manual fallback *(Phase 3 — `POST /api/ai/extract-workload`, provenance-aware review UI, Zod validation)*
-- [ ] Provider pricing registry and documented quality tiers (`PRICING_SOURCES.md`, `MODEL_TIERS.md`) *(Phase 4)*
+- [x] Provider pricing registry and documented quality tiers (`PRICING_SOURCES.md`, `MODEL_TIERS.md`) *(Phase 4 — typed pricing registry, caching/batch metadata, task-specific quality profiles)*
 - [ ] Deterministic cost calculation engine *(Phase 5)*
 - [ ] Model downgrade recommendations based on documented quality tiers *(Phase 4–5)*
 - [ ] Prompt caching and batch pricing optimization *(Phase 5)*
@@ -66,11 +66,12 @@ src/
 ├── lib/                          # Framework-agnostic business logic & utilities
 │   ├── utils.ts                  # Shared class-name helper (`cn`)
 │   ├── ai/                       # (Phase 3) Prompt builder, multi-provider REST client, normalizer
-│   ├── models/registry.ts        # Verified 6-provider model catalog (Phase 2; zero prices)
+│   ├── models/registry.ts        # Verified 6-provider model catalog with availability status
 │   ├── persistence/              # Versioned localStorage persistence & safe recovery (Phase 2)
 │   ├── cost-engine/              # (Phase 5) Pure deterministic cost & savings calculator
-│   ├── pricing/                  # (Phase 4) Structured provider pricing registry
-│   ├── recommendations/          # (Phase 4–5) Quality-tier-constrained model recommendations
+│   ├── pricing/registry.ts       # (Phase 4) Typed official pricing, caching & batch metadata
+│   ├── recommendations/
+│   │   └── quality-tiers.ts      # (Phase 4) Task-specific quality tier profiles & eligibility
 │   ├── validation/               # Zod schemas (env.ts, workload.ts, ai-intake.ts)
 │   ├── security/                 # Server-only guards, AI rate limiter & daily budget cap
 │   └── db/                       # (Phase 7) Supabase PostgreSQL data access layer
@@ -99,6 +100,11 @@ tests/
 1. **Server-Only LLM Adapter (`src/lib/ai/llm-client.ts`):** Uses native `fetch` with `AbortSignal.timeout(LLM_REQUEST_TIMEOUT_MS)` against OpenAI, Anthropic, or Google Gemini REST APIs. `LLM_API_KEY` is read exclusively via `getServerEnv()` and never exposed to client bundles or logged.
 2. **Guardrails (`src/lib/security/ai-guardrails.ts`):** Enforces input length (`AI_INTAKE_MIN_CHARS`–`LLM_MAX_INPUT_CHARS`), fixed-window IP rate limiting, and a UTC daily USD spending budget (`LLM_DAILY_BUDGET_USD`).
 3. **Two-Stage Validation (`src/lib/validation/ai-intake.ts`):** Raw LLM JSON is validated via `rawLlmExtractionPayloadSchema`, then normalized deterministically against `src/lib/models/registry.ts` preserving `explicit` / `inferred` / `missing` provenance. Final confirmation runs through Phase 2's `workloadInputSchema` and `addConfiguredWorkload()`.
+
+### Phase 4 Pricing Registry & Quality Tiers Data Layer
+1. **Model Metadata vs. Pricing Separation:** `src/lib/models/registry.ts` tracks provider/model identities, families, size tiers, and `availabilityStatus` (`available` | `retired` | `enterprise_only` | `unverified`) with `replacementModelId` migration links, while `src/lib/pricing/registry.ts` holds verified USD/1M token rates, prompt caching rules, batch rules, official source URLs, and checked dates.
+2. **Task-Specific Quality Profiles (`src/lib/recommendations/quality-tiers.ts`):** Maps each active model across all 6 task types (`chat`, `classification_extraction`, `summarization`, `code_generation`, `rag_qa`, `agentic_multistep`) with explicit `confidence` (`benchmark_backed` | `documented` | `provisional`), evidence summaries, and `supportedRequirements`.
+3. **Phase 5 Cost Engine Consumption:** Future Phase 5 cost calculators (`src/lib/cost-engine/`) will import `getPricingRecord`, `getAvailablePricedModels`, `getTaskPlacement`, and `isModelEligibleForRequirement` cleanly—never inventing fallback prices when `standardPricing`, `promptCaching.cacheReadPer1M`, or `batchPricing.supported` is null/false.
 
 ## 3. Data Flow Overview *(Planned Phases 2–8)*
 
