@@ -95,3 +95,27 @@ Chronological record of engineering work, architectural decisions, and verificat
 - `npm run build`: Passed (exit code 0).
 - `npm run test`: Passed — 6 test files, 35/35 unit & component tests passed (including 9 new tests in `tests/unit/pricing-and-tiers.test.ts`).
 - `npm run test:e2e`: Passed — 4 test files, 8/8 Playwright Chromium tests passed sequentially (`--workers=1`).
+
+
+## 2026-12-15 — Phases 5–10: Cost Engine, Results Dashboard, Backend/Email, Public Reports, Testing & Docs
+
+> *Note on hours tracked:* Individual session durations across resumed phases were not logged on an external stopwatch and are omitted rather than fabricated.
+
+### Summary of Work Shipped
+- **Phase 5 (`src/lib/cost-engine/types.ts`, `src/lib/cost-engine/calculator.ts`):** Implemented the pure deterministic 6-step cost optimization engine (baseline -> task-eligible model downgrade -> prompt caching -> batch processing respecting non-stacking rules -> heuristic 30% routing -> optional 20% Meterline assumption toggle) and top-3 defensible candidate comparisons. Committed as `bdda936`.
+- **Phase 6 (`src/components/features/results/*`, `src/app/results/page.tsx`, `src/components/features/workload/WorkloadWorkspace.tsx`):** Built the results metrics grid, Recharts lever breakdown & baseline-vs-optimized charts (`isAnimationActive={false}` with responsive axis labels), per-workload breakdown cards, contextual Meterline (`>$1,000`) & honest low-savings (`<$50` + alert signup) banners, post-results lead capture form, and wired `/analyze` -> `/results` navigation.
+- **Phase 7 (`supabase/migrations/20261215000001_tokenwise_schema.sql`, `src/lib/validation/lead.ts`, `src/lib/db/reports-repository.ts`, `src/lib/email/resend-client.ts`, `src/app/api/reports/route.ts`, `src/app/api/alerts/route.ts`):** Created PostgreSQL schema with RLS enabled, server-side deterministic recomputation on report save, zero-PII public lookup, IP rate limiting, Resend transactional email client with safe unconfigured status, and local ephemeral store fallback when DB keys are absent.
+- **Phase 8 (`src/components/features/report/PublicReportView.tsx`, `src/app/report/[slug]/page.tsx`, `src/app/report/[slug]/opengraph-image.tsx`, `src/app/report/[slug]/not-found.tsx`):** Implemented SSR shareable public reports, SEO Open Graph & Twitter metadata, dynamic PNG social preview image generation (`ImageResponse`), and clean 404 handling.
+- **Phase 9 (`.github/workflows/ci.yml`, `next.config.ts`, `src/app/layout.tsx`, `tests/unit/reports-and-alerts.server.test.ts`, `tests/unit/results-dashboard.test.tsx`, `tests/e2e/full-journey.spec.ts`):** Added HTTP security headers (`nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`), `metadataBase`, GitHub Actions CI pipeline on `main`, backend privacy/rate-limit/Resend unit tests, Recharts/lead-capture component tests, and full-journey Playwright E2E test.
+- **Phase 10 (`README.md`, `ARCHITECTURE.md`, `TESTS.md`, `RETRO.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, `METRICS.md`, `ProvidersSection.tsx`, `docs/screenshots/*`):** Updated landing provider cards to match the verified 6-provider registry, captured actual screenshots into `docs/screenshots/`, and completed all engineering and GTM documentation honestly.
+
+### Lessons & Blockers Resolved
+- **Hydration & Recharts in tests:** Added `ResizeObserver` stub in `vitest.setup.ts` and `isAnimationActive={false}` + concise mobile X-axis labels on `OptimizationBreakdownChart` after inspecting desktop/mobile Playwright screenshots.
+- **External environment boundaries:** No Supabase, Resend, LLM API, or Vercel credentials exist in this local workspace (`vercel` CLI unavailable), and 3 live customer discovery interviews (`CUSTOMER_CONVERSATIONS.md`) remain outstanding human actions; both are documented explicitly without fabricated values or live URLs.
+
+### Verification (Run After Latest Code Edits)
+- `npm run lint`: Passed (0 errors, 0 warnings).
+- `npm run typecheck`: Passed (0 errors).
+- `npm run build`: Passed (Turbopack production build across all static & dynamic App Router routes).
+- `npm run test`: Passed — 9 test files, **52/52 tests passed** (`BypassSandbox: true`).
+- `PLAYWRIGHT_CHANNEL=msedge npx playwright test --workers=1`: Passed — 5 specs, **9/9 Playwright Chromium tests passed** in `28.4s`, with updated desktop & mobile screenshots inspected via `read_file`.

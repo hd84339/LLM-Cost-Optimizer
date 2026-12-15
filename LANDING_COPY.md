@@ -57,8 +57,13 @@
 
 ## Supported Providers Section
 - **Eyebrow:** Supported Providers
-- **Heading:** Compare workloads across major foundation model providers
-- **Providers:** OpenAI, Anthropic, Google Gemini *(registries planned Phase 4)*, Custom / Other APIs *(supported in schema)*.
+- **Heading:** Compare workloads across six verified model providers
+- **Providers:** OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Groq (Hosted Open-Weight) — all backed by the verified `2026-12-11` official pricing registry (`PRICING_SOURCES.md`).
+
+## Labelled Illustrative / Mock Social Proof
+> **Transparency Note:** No fabricated customer logos or fake testimonials are published as real user endorsements. Instead, the landing page uses an explicitly labeled illustrative preview card and clearly documented sample output numbers:
+- `Illustrative Sample` Hero Preview Card: `$18,400` current baseline vs. `$8,850` optimized target (`-51.9% projected`, explicitly badged *"Illustrative sample estimate"*).
+- `Illustrative Sample Data` Benchmark Walkthrough (`SampleReportPreview`): three representative team workload scenarios (Customer support triage, Document RAG assistant, Nightly compliance evals) with an explicit footer disclaimer stating numbers demonstrate report layout only and do not represent real customer accounts.
 
 ## Privacy & Security Section
 - **Eyebrow:** Privacy & Security

@@ -1,9 +1,22 @@
 # Engineering Retrospective — TokenWise
 
-> **Status:** Initialized in Phase 0. Lessons learned, trade-offs, and post-launch observations will be documented upon completion of Phase 10.
+> **Scope & Honesty Note:** This retrospective answers the five core assignment questions based directly on engineering decisions, observed implementation issues, and architectural boundaries across Phases 0–10. Items requiring external production telemetry or unconducted user interviews are explicitly marked rather than invented.
 
-## Planned Sections
-- What went well across Phases 0–10
-- Architectural & product trade-offs
-- Bugs or edge cases discovered and resolved
-- Improvements for future iterations
+## 1. What architectural choice proved most consequential, and why?
+Keeping the cost engine (`src/lib/cost-engine/calculator.ts`), pricing registry (`src/lib/pricing/registry.ts`), and quality tiers (`src/lib/recommendations/quality-tiers.ts`) 100% decoupled from React, Next.js routes, and the LLM extractor proved decisive. In Phase 3, plain-English extraction runs exclusively to populate typed Zod fields with `explicit`/`inferred`/`missing` provenance; it never calculates prices or picks cheaper models. When Phase 5 introduced sequential multi-lever math, that same pure module powered client-side `/results` instant preview, server-side recomputation inside `POST /api/reports` (preventing client-tampered savings from entering Postgres), and Vitest Node unit testing without DOM mounting overhead. Adding another provider or rule now requires changing data registries in one file rather than touching UI components.
+
+## 2. How did you prevent double-counting and dishonest recommendations?
+Early on, naive additive discounts (summing e.g. `-40%` model switch + `-50%` cache + `-50%` batch = `140%` off) became an obvious pitfall. I enforced a strict sequential ledger where each lever applies only to the remaining unoptimized spend from the prior step: baseline cost -> task-eligible model downgrade -> prompt caching on remaining active tokens -> batch processing on remaining eligible request share -> heuristic 30% routing exclusively on the non-batched remainder -> optional 20% Meterline assumption. Provider idiosyncrasies are also respected deterministically: Groq batch and prompt caching never stack (`supported` mutual-exclusion guard), DeepSeek omits non-existent Batch API discounts while noting off-peak windows, and retired/enterprise-only models cleanly yield zero invented numbers.
+
+## 3. What real bugs or environment issues surfaced during development?
+Several concrete failures surfaced during local build and test runs and had to be engineered out cleanly:
+- **Recharts Tooltip typing & jsdom sizing:** In jsdom/Vitest, `ResponsiveContainer` logs zero-dimension warnings without a `ResizeObserver` stub (`vitest.setup.ts`).
+- **Hydration overwriting localStorage:** Without `useSyncExternalStore` (`useIsHydrated`), initial SSR/mount could overwrite persisted `localStorage` workloads (`WORKLOAD_STORAGE_KEY`) with default state.
+- **Test fixture drift against live registries:** As retired model IDs (`gpt-4.1*`, `deepseek-chat`) were audited and deactivated in Phase 4, TypeScript strict mode and `workloadLineSchema` immediately rejected stale test payloads (`updatedAt` omissions, invalid enum `"cheapest"` vs. `"cheapest_that_works"`), validating the defensive value of shared schemas.
+- **External service absence:** Without live `.env.local` Supabase, Resend, or LLM keys in CI/dev, fail-closed or fail-open behavior had to stay honest (`local_ephemeral` temp store + `"not_configured"` Resend status instead of faking emails).
+
+## 4. What trade-offs did you make under the project timeline?
+First, I implemented a custom deterministic rate limiter (`src/lib/security/ai-guardrails.ts`) and dual Supabase/local-ephemeral persistence layer rather than introducing Redis (`@upstash/ratelimit`) or blocking local E2E verification on remote Postgres credentials. That keeps local tests zero-dependency while leaving multi-instance serverless deployments in need of Upstash Redis (documented in `ARCHITECTURE.md`). Second, routing currently models a clearly disclosed heuristic `30%` easy-traffic split onto a verified lower-cost alternative rather than running live prompt classifiers. Third, the UI uses bespoke dark-navy primitives built directly on Tailwind CSS matching shadcn patterns rather than installing heavy wrapper dependencies.
+
+## 5. What remains unfinished or unverified outside the repository?
+Three real-world validations sit outside automated builds and remain honestly open: (1) **Three live customer interviews** (`CUSTOMER_CONVERSATIONS.md`) with builders paying real LLM bills have not yet been conducted; (2) **Live cloud credentials** (`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `LLM_API_KEY`) and remote Vercel production deployment + live mobile Lighthouse scoring require manual account login outside this environment; and (3) multi-instance distributed rate limiting (`RATE_LIMIT_REDIS_URL`) should be wired before high-concurrency public launch.

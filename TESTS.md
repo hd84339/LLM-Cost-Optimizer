@@ -1,73 +1,36 @@
 # Test Ledger — TokenWise
 
-This document tracks actual test suites, coverage scope, and observed verification results across phases.
+This document records actual test suites, coverage scope, commands, and observed verification results across Phases 0–10. Zero tests were mocked past real business boundaries other than external third-party HTTP services (LLM provider APIs and Resend REST calls).
 
-## Test Infrastructure (Configured in Phase 0)
-- **Unit / Component Tests:** Vitest + jsdom + `@testing-library/react` (`vitest.config.ts`)
-- **End-to-End Tests:** Playwright (`playwright.config.ts`, Chromium)
-- **Static Checks:** TypeScript (`npm run typecheck`) and ESLint (`npm run lint`)
+## Test Commands
 
-## Implemented Test Suites
+- **Unit & Integration Tests (Vitest):** `npm run test`
+- **End-to-End Tests (Playwright):** `npm run test:e2e` *(Note: on this Windows workstation where headless Chromium binary hit `spawn UNKNOWN`, tests execute via Edge channel using `PLAYWRIGHT_CHANNEL=msedge npx playwright test --workers=1`)*
+- **Static Checks & Production Build:** `npm run lint`, `npm run typecheck`, `npm run build`
 
-### Phase 0
-1. `tests/unit/env.test.ts`
-   - Verifies public environment defaults and URL validation via `parsePublicEnv`.
-   - Verifies server environment defaults (LLM budget, request timeout, rate limit bounds) and negative budget rejection via `parseServerEnv`.
-   - Verifies `assertServerContext` throws when a browser context (`window`) is present.
-2. `tests/e2e/health.spec.ts`
-   - Smoke test verifying `/` renders the `TokenWise` Phase 0 heading.
-   - Smoke test verifying `GET /api/health` returns HTTP `200` with `{ status: "ok", service: "tokenwise" }`.
+## Implemented Test Suites (`9` Vitest Files · `52` Tests, `5` Playwright Specs · `9` Tests)
 
-### Phase 1
-1. `tests/unit/landing.test.tsx`
-   - Verifies landing page headline, primary CTA (`/analyze`), secondary CTA (`#how-it-works`), explicit illustrative sample data disclosures, all 5 optimization capabilities, accessible FAQ `aria-expanded` toggle, mobile navigation toggle, and `/analyze` placeholder shell.
-2. `tests/e2e/health.spec.ts` (updated) & `tests/e2e/landing.spec.ts`
-   - Verifies desktop (`1440x900`) and mobile (`375x812`) rendering with single `<h1>` and zero horizontal overflow.
-   - Verifies FAQ interaction, mobile drawer open/navigation, CTA navigation to `/analyze`, and `/api/health` `200 OK`.
+### Unit & Server Integration Tests (`tests/unit/`)
+1. `tests/unit/env.test.ts` (5 tests) — Env validation, public vs. server boundaries, `assertServerContext` browser guard.
+2. `tests/unit/landing.test.tsx` (5 tests) — Landing page copy, `/analyze` CTA routing, illustrative sample labels, FAQ toggle, mobile drawer, and `/analyze` shell.
+3. `tests/unit/workload.test.tsx` (8 tests) — 6-provider model coverage, Zod validation (`<0`/`>100`, provider/model mismatch), `localStorage` persistence round-trip, malformed storage recovery, workspace CRUD.
+4. `tests/unit/ai-extraction.server.test.ts` (6 tests, Node) — Mocked LLM extraction (`explicit`/`inferred`/`missing`), unsupported model/number stripping, malformed JSON recovery, timeout/error mapping, `/api/ai/extract-workload` validation & rate limiting.
+5. `tests/unit/ai-intake.test.tsx` (2 tests) — Review UI requiring missing fields, editable values before confirmation, manual Phase 2 fallback on extraction error.
+6. `tests/unit/pricing-and-tiers.test.ts` (9 tests) — Exact model ID alignment, non-negative official USD/1M pricing, checked dates, missing cache/batch null preservation, retired/enterprise exclusion, all-6-task quality tiers, Phase 2 & 3 compatibility.
+7. `tests/unit/cost-engine.test.ts` (11 tests) — Baseline input/output token math, task-constrained model downgrade, prompt caching (with minimum token threshold & cache write amortization), batch eligibility, Groq caching/batch mutual exclusion, DeepSeek unsupported batch, 30% routing heuristic, 20% Meterline assumption toggle, unpriced model isolation, and sequential **non-double-counting proof**.
+8. `tests/unit/reports-and-alerts.server.test.ts` (4 tests, Node) — `POST /api/reports` server recomputation & creation, public lookup **PII stripping verification** (asserting zero email/company/role leakage), malformed/missing slug `null` rejection, invalid payload `400` & per-IP `429` rate limit enforcement on `/api/alerts`, and mocked Resend email delivery.
+9. `tests/unit/results-dashboard.test.tsx` (2 tests, jsdom) — High-savings (`>$1,000`) Meterline banner & post-results email validation/report URL generation; honest low-savings (`<$50`) assessment & working price-drop alert signup.
 
-### Phase 2
-1. `tests/unit/workload.test.tsx` (8 tests)
-   - Verifies all 6 required providers include flagship, mid-tier, and smallest models.
-   - Verifies valid workload acceptance, negative/invalid value rejection, out-of-range percentage (`<0` or `>100`) rejection, and provider/model mismatch rejection.
-   - Verifies `saveWorkloadsState` / `loadWorkloadsState` round-trip and crash-safe recovery from malformed JSON and outdated schema versions.
-   - Verifies `WorkloadWorkspace` adds separate workloads, removes only the selected record, and restores saved workloads on remount.
-2. `tests/e2e/workload.spec.ts` (2 tests)
-   - Verifies creating, editing, provider-model filtering, switching without data loss, persistence across `page.reload()`, mobile (`375x812`) zero horizontal overflow, and selective deletion.
-   - Verifies graceful recovery banner when `localStorage` contains malformed JSON.
+### End-to-End Browser Tests (`tests/e2e/`)
+1. `tests/e2e/health.spec.ts` (2 tests) — Root page rendering & `GET /api/health` (`200 OK`).
+2. `tests/e2e/landing.spec.ts` (2 tests) — Desktop (`1440x900`) & mobile (`375x812`) zero overflow, FAQ disclosure, mobile nav, CTA navigation.
+3. `tests/e2e/workload.spec.ts` (2 tests) — Creating, editing, reload persistence, selective removal, malformed `localStorage` recovery.
+4. `tests/e2e/ai-intake.spec.ts` (2 tests) — Mocked plain-English intake -> missing field edit -> confirmation -> reload persistence, plus `503` manual fallback.
+5. `tests/e2e/full-journey.spec.ts` (1 full-journey test) — `/analyze` configuration -> `/results` deterministic metrics & Recharts SVG breakdown -> private email/company lead capture -> `/report/[slug]` navigation -> asserting **zero email/company PII** in public DOM on desktop & mobile (`375x812`) -> invalid slug `/report/invalid_missing_slug_999999` HTTP `404` and custom Not-Found UI.
 
-### Phase 3
-1. `tests/unit/ai-extraction.server.test.ts` (6 tests, Node environment)
-   - Verifies extraction of complete and partial workload descriptions with `explicit` / `inferred` / `missing` provenance.
-   - Verifies unsupported providers/models and out-of-range numeric values are cleared (`null` / `missing`) and flagged with warnings rather than invented.
-   - Verifies malformed non-JSON responses, Zod schema failures, missing API keys (`503`), upstream provider errors (`502`), and timeouts (`504`).
-   - Verifies `/api/ai/extract-workload` route validation (`400`), missing-key fallback (`503`), and IP rate limiting (`429`).
-2. `tests/unit/ai-intake.test.tsx` (2 tests, jsdom)
-   - Verifies blocking confirmation until missing fields are filled, editing extracted fields before confirmation, and adding confirmed workloads into Phase 2 `WorkloadWorkspace`.
-   - Verifies Phase 2 manual workload creation continues working independently when AI extraction fails.
-3. `tests/e2e/ai-intake.spec.ts` (2 Playwright tests)
-   - Mocks `/api/ai/extract-workload` to test plain-English extraction, missing-field completion, confirmation into Phase 2 storage, reload persistence, and desktop (`1440x900`) / mobile (`375x812`) layouts.
-   - Verifies fallback to manual Phase 2 workload creation when AI endpoint returns `503`.
-
-### Phase 4
-1. `tests/unit/pricing-and-tiers.test.ts` (9 tests)
-   - Verifies every pricing record maps to a valid provider and exact `MODEL_CATALOG` ID.
-   - Verifies non-negative USD per 1M token pricing, official `https://` source URLs, checked dates, and staleness helper.
-   - Verifies missing prompt caching prices and unsupported batch pricing are represented cleanly (`supported: false` / `null`) without inventing numbers.
-   - Verifies retired (`gpt-4.1*`, `deepseek-chat`, `deepseek-reasoner`), `enterprise_only` (`llama-*` on Groq), and `unverified` (`mistral-medium-latest`) models are excluded from `getAvailablePricedModels()` and `getSelectableModelsForProvider()`.
-   - Verifies all active priced models have task-specific quality placements across all 6 task types with non-empty evidence, limitations, sources, and requirement eligibility checks.
-   - Verifies Phase 2 saved workload compatibility (including legacy retired IDs) and Phase 3 AI recognition/retired-model warning behavior.
-
-## Latest Observed Run Results
-- **2026-12-12 (Phase 4):**
-  - `npm run typecheck`: Passed (0 errors).
-  - `npm run lint`: Passed (0 errors/warnings).
-  - `npm run build`: Passed (Turbopack production build succeeded).
-  - `npm run test`: Passed — `env.test.ts` (5/5) + `landing.test.tsx` (5/5) + `workload.test.tsx` (8/8) + `ai-extraction.server.test.ts` (6/6) + `ai-intake.test.tsx` (2/2) + `pricing-and-tiers.test.ts` (9/9) = **35/35 tests passed** in 23.09s (run with `BypassSandbox: true`).
-  - `npm run test:e2e`: Passed — `npx playwright test --workers=1` ran all 4 files (`health.spec.ts`, `landing.spec.ts`, `workload.spec.ts`, `ai-intake.spec.ts`) = **8/8 Playwright Chromium tests passed** in 51.4s (run with `BypassSandbox: true`).
-
-## Planned Test Suites (Phases 1–9)
-- **Phase 1:** Landing layout, navigation, CTA routing, accessibility basics, responsive E2E checks.
-- **Phase 2–3:** Workload Zod validation, persistence, AI extraction schema validation, timeout/fallback behavior.
-- **Phase 4–5:** Deterministic cost engine math, overlapping discount guards, quality-tier downgrade bounds.
-- **Phase 6–8:** Dashboard chart rendering, lead capture validation, public shareable report access.
-- **Phase 9:** Full regression, security boundary tests, CI/CD automated pipeline.
+## Latest Observed Verification Results (`2026-12-15`)
+- `npm run lint`: **Passed** (0 errors, 0 warnings).
+- `npm run typecheck`: **Passed** (`tsc --noEmit`, 0 errors).
+- `npm run test`: **Passed** — 9 test files, **52/52 tests passed** in `7.76s` (`BypassSandbox: true`).
+- `npm run build`: **Passed** (`next build` Turbopack production build; verified static routes `/`, `/analyze`, `/results` and dynamic server routes `/report/[slug]`, `/report/[slug]/opengraph-image`, `/api/*`).
+- `PLAYWRIGHT_CHANNEL=msedge npx playwright test --workers=1`: **Passed** — 5 test files, **9/9 Playwright Chromium tests passed** in `28.4s` (`BypassSandbox: true`), with updated desktop & mobile screenshots visually inspected.
