@@ -1,12 +1,12 @@
 "use client";
 
-import { AlertCircle, Info, RotateCcw } from "lucide-react";
+import { AlertCircle, ArrowRight, Info, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { AiWorkloadIntake } from "@/components/features/workload/AiWorkloadIntake";
 import { WorkloadEditorForm } from "@/components/features/workload/WorkloadEditorForm";
 import { WorkloadSummaryList } from "@/components/features/workload/WorkloadSummaryList";
 import { Badge } from "@/components/shared/Badge";
-import { Button } from "@/components/shared/Button";
+import { Button, LinkButton } from "@/components/shared/Button";
 import { Card, CardContent } from "@/components/shared/Card";
 import { LoadingCard } from "@/components/shared/LoadingState";
 import { useIsHydrated, useWorkloadStore } from "@/hooks/useWorkloadStore";
@@ -36,15 +36,21 @@ function WorkloadWorkspaceContent() {
       <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-800 bg-[#0b1224] px-4 py-3.5 sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-2.5 text-sm text-slate-300">
           <Badge variant="accent">
-            Phase 3 &middot; AI Intake &amp; Persistence Active
+            AI Intake &amp; Deterministic Engine Ready
           </Badge>
           <span>
-            Describe workloads in plain English or configure manually below.
-            Cost calculations follow in Phases 4–5.
+            Configure workloads below or describe them in plain English, then
+            generate your deterministic cost optimization report.
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {workloads.length > 0 && (
+            <LinkButton href="/results" variant="primary" size="sm">
+              Calculate optimization report
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </LinkButton>
+          )}
           {confirmReset ? (
             <>
               <Button
@@ -150,6 +156,32 @@ function WorkloadWorkspaceContent() {
           )}
         </div>
       </div>
+
+      {workloads.length > 0 && (
+        <Card elevated className="border-blue-500/30 bg-[#0b1224]">
+          <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-semibold text-slate-100">
+                Ready to analyze {workloads.length} configured workload
+                {workloads.length === 1 ? "" : "s"}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-400">
+                View baseline monthly spend, task-verified model recommendations,
+                and sequential caching, batch, and routing savings.
+              </p>
+            </div>
+            <LinkButton
+              href="/results"
+              variant="primary"
+              size="md"
+              className="shrink-0"
+            >
+              Calculate optimization report
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </LinkButton>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

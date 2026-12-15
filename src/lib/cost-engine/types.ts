@@ -5,7 +5,6 @@ import type {
   QualityRequirement,
   QualityTier,
   TaskType,
-  WorkloadLine,
 } from "@/types";
 
 export interface ModelComparisonOption {

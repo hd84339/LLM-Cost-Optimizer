@@ -622,7 +622,6 @@ export function calculateWorkloadOptimization(
   }
 
   const optimizedBeforeMeterline = Math.max(0, postBatchTotal - routingSavings);
-  const directSavings = Math.max(0, baselineCost - optimizedBeforeMeterline);
 
   // Step 6: Meterline assumed 20% committed-capacity discount on remaining spend
   const meterlineDiscountUsd = includeMeterline
