@@ -8,7 +8,7 @@ TokenWise is a deterministic LLM cost intelligence and optimization web applicat
 
 ## Live Deployment & Demo Status
 
-- **Live Deployed URL:** *Not yet deployed remotely.* Vercel CLI (`vercel`) and external production credentials (`.env.local` for Supabase, Resend, and LLM extraction) are not configured in this workspace. Full manual deployment instructions are provided below.
+- **Live Deployed URL:** https://llm-cost-optimizer-ten.vercel.app/
 - **Demo Video Link:** *Not recorded yet.*
 
 ---
@@ -135,5 +135,5 @@ TokenWise is a deterministic LLM cost intelligence and optimization web applicat
 
 ## Repository Documentation Index
 
-- **Engineering:** [ARCHITECTURE.md](./ARCHITECTURE.md) · [BUILD_LOG.md](./BUILD_LOG.md) · [RETRO.md](./RETRO.md) · [TESTS.md](./TESTS.md) · [PRICING_SOURCES.md](./PRICING_SOURCES.md) · [MODEL_TIERS.md](./MODEL_TIERS.md) · [PROMPTS.md](./PROMPTS.md) · [.github/workflows/ci.yml](./.github/workflows/ci.yml)
+- **Engineering:** [ARCHITECTURE.md](./ARCHITECTURE.md) · [DEVLOG.md](./DEVLOG.md) · [BUILD_LOG.md](./BUILD_LOG.md) · [RETRO.md](./RETRO.md) · [TESTS.md](./TESTS.md) · [PRICING_SOURCES.md](./PRICING_SOURCES.md) · [MODEL_TIERS.md](./MODEL_TIERS.md) · [PROMPTS.md](./PROMPTS.md) · [.github/workflows/ci.yml](./.github/workflows/ci.yml)
 - **Entrepreneurial & GTM:** [GTM.md](./GTM.md) · [UNIT_ECONOMICS.md](./UNIT_ECONOMICS.md) · [CUSTOMER_CONVERSATIONS.md](./CUSTOMER_CONVERSATIONS.md) · [LANDING_COPY.md](./LANDING_COPY.md) · [METRICS.md](./METRICS.md)

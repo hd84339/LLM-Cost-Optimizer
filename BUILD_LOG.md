@@ -119,3 +119,11 @@ Chronological record of engineering work, architectural decisions, and verificat
 - `npm run build`: Passed (Turbopack production build across all static & dynamic App Router routes).
 - `npm run test`: Passed — 9 test files, **52/52 tests passed** (`BypassSandbox: true`).
 - `PLAYWRIGHT_CHANNEL=msedge npx playwright test --workers=1`: Passed — 5 specs, **9/9 Playwright Chromium tests passed** in `28.4s`, with updated desktop & mobile screenshots inspected via `read_file`.
+
+
+## 2026-12-15 (Follow-up) — Live Vercel Verification, DEVLOG.md & GitHub CI Lockfile Fix
+
+- **Created `DEVLOG.md`:** Added the missing 14th required root Markdown log aligned strictly with Git commits (`2026-12-11`, `2026-12-12`, `2026-12-15`) and `BUILD_LOG.md`.
+- **Fixed Default AI Extraction Model (`d56d529`):** Replaced deprecated `gpt-4.1-nano` default in `src/lib/validation/env.ts`, `.env.example`, and `README.md` with `gpt-6-luna` after live API probing returned `404 model_not_found`.
+- **Fixed GitHub Actions CI Failure:** Diagnosed failed workflow runs (`49450942293`, `49478757692`) failing at `Install dependencies` (`npm ci`) due to `package-lock.json` (`d8562cd`) mismatch on `ajv`/`fast-uri`/`json-schema-traverse`/`require-from-string` resolution. Regenerated `package-lock.json` via `npm install` and verified `npm ci --dry-run` exits cleanly (`0`).
+- **Updated `README.md`:** Recorded the verified live Vercel URL (`https://llm-cost-optimizer-ten.vercel.app/`) and linked `DEVLOG.md`.
