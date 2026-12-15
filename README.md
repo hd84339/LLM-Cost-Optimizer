@@ -94,7 +94,7 @@ TokenWise is a deterministic LLM cost intelligence and optimization web applicat
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server-Only** | Yes | Server-side DB access bypassing RLS strictly inside Next.js API routes |
 | `LLM_PROVIDER` | **Server-Only** | Optional (`openai`) | Extraction provider: `openai` \| `anthropic` \| `google` |
 | `LLM_API_KEY` | **Server-Only** | For AI intake | API key for plain-English extraction (never logged or sent to browser) |
-| `LLM_EXTRACTION_MODEL` | **Server-Only** | Optional (`gpt-4.1-nano`) | Model ID used for server-side JSON extraction |
+| `LLM_EXTRACTION_MODEL` | **Server-Only** | Optional (`gpt-6-luna`) | Model ID used for server-side JSON extraction |
 | `LLM_BASE_URL` | **Server-Only** | Optional | Custom OpenAI-compatible API endpoint override |
 | `LLM_DAILY_BUDGET_USD` | **Server-Only** | Optional (`5.00`) | Daily UTC USD cap enforced on extraction route |
 | `LLM_REQUEST_TIMEOUT_MS` | **Server-Only** | Optional (`15000`) | `AbortSignal` upstream request timeout |

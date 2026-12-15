@@ -19,7 +19,7 @@ export const serverEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   LLM_PROVIDER: z.enum(["openai", "anthropic", "google"]).default("openai"),
   LLM_API_KEY: z.string().min(1).optional(),
-  LLM_EXTRACTION_MODEL: z.string().min(1).default("gpt-4.1-nano"),
+  LLM_EXTRACTION_MODEL: z.string().min(1).default("gpt-6-luna"),
   LLM_BASE_URL: z.string().url().optional().or(z.literal("")),
   LLM_DAILY_BUDGET_USD: z.coerce.number().nonnegative().default(5),
   LLM_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().max(60000).default(15000),
