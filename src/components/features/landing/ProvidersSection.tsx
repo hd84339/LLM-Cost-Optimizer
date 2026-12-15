@@ -5,23 +5,33 @@ import { SectionContainer } from "@/components/shared/SectionContainer";
 const PROVIDERS = [
   {
     name: "OpenAI",
-    scope: "Standard, Prompt Caching, Batch API, Provisioned Tiers",
-    status: "Registry planned Phase 4",
+    scope: "Standard tokens, auto Prompt Caching, and 50% off Batch API tiers",
+    status: "Verified registry (2026-12-11)",
   },
   {
     name: "Anthropic",
-    scope: "Messages API, Cache Write/Read, Message Batches",
-    status: "Registry planned Phase 4",
+    scope: "Messages API, 5m/1h Cache Write & Read, and Message Batches",
+    status: "Verified registry (2026-12-11)",
   },
   {
     name: "Google Gemini",
-    scope: "Standard Tokens, Context Caching, Batch Inference",
-    status: "Registry planned Phase 4",
+    scope: "Paid-tier rates, Implicit/Explicit Caching, and Batch inference",
+    status: "Verified registry (2026-12-11)",
   },
   {
-    name: "Custom / Other APIs",
-    scope: "User-supplied token rates for OSS or dedicated endpoints",
-    status: "Supported in schema",
+    name: "Mistral",
+    scope: "Large, Small & Ministral 3 USD rates, auto prefix caching, and Batch API",
+    status: "Verified registry (2026-12-11)",
+  },
+  {
+    name: "DeepSeek",
+    scope: "Peak vs. Off-Peak UTC windows and automated prefix caching",
+    status: "Verified registry (2026-12-11)",
+  },
+  {
+    name: "Groq (Hosted Open-Weight)",
+    scope: "Open-weight GPT-OSS & Qwen models with caching/batch conflict guards",
+    status: "Verified registry (2026-12-11)",
   },
 ] as const;
 
@@ -30,10 +40,10 @@ export function ProvidersSection() {
     <SectionContainer
       id="providers"
       eyebrow="Supported Providers"
-      title="Compare workloads across major foundation model providers"
-      description="TokenWise models multi-provider traffic in a single deterministic registry so teams avoid vendor blind spots and stale spreadsheet conversions."
+      title="Compare workloads across six verified model providers"
+      description="TokenWise models multi-provider traffic in a single deterministic registry backed by official pricing pages so teams avoid vendor blind spots and stale spreadsheet conversions."
     >
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {PROVIDERS.map((provider) => (
           <Card key={provider.name}>
             <CardContent className="p-5">
@@ -46,7 +56,7 @@ export function ProvidersSection() {
                 {provider.scope}
               </p>
               <div className="mt-4">
-                <Badge variant="neutral">{provider.status}</Badge>
+                <Badge variant="accent">{provider.status}</Badge>
               </div>
             </CardContent>
           </Card>
@@ -55,4 +65,3 @@ export function ProvidersSection() {
     </SectionContainer>
   );
 }
-
